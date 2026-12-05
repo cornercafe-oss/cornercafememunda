@@ -198,15 +198,16 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
 .dish-card:hover .dish-photo>img.dish-photo-backdrop{transform:scale(1.06)}
 .dish-card:hover .dish-photo>img.dish-photo-main{transform:translateY(16px)}
 .diet-badge{z-index:2}
-.dish-info{padding:10px 12px 8px}
-.dish-info h3{margin:4px 0 2px}
-.dish-info p{height:14px;font-size:10px}
-.dish-bottom{margin-top:7px;padding-top:6px}
+.dish-info{padding:8px 12px 6px}
+.dish-category{line-height:1}
+.dish-info h3{margin:3px 0 1px;line-height:1.2}
+.dish-info p{height:13px;font-size:10px;line-height:13px}
+.dish-bottom{margin-top:5px;padding-top:4px;line-height:1}
 @media(max-width:720px){
   .dish-photo>img.dish-photo-main{height:calc(100% - 12px);transform:translateY(18px)}
   .dish-card:hover .dish-photo>img.dish-photo-main{transform:translateY(18px)}
-  .dish-info{padding:8px 10px 7px}
-  .dish-info h3{font-size:13px;margin:3px 0 2px}
-  .dish-info p{height:12px;font-size:9px}
-  .dish-bottom{margin-top:5px;padding-top:5px}
+  .dish-info{padding:6px 10px 5px}
+  .dish-info h3{font-size:13px;margin:2px 0 1px}
+  .dish-info p{height:11px;font-size:9px;line-height:11px}
+  .dish-bottom{margin-top:4px;padding-top:4px}
 }

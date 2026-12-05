@@ -42,6 +42,12 @@ export const seedMenu: MenuItem[] = [
 
   item('pineapple-juice', 'Pineapple Juice', 'Juices', 90, 'Refreshing juice made with sweet pineapple.', true),
   item('lemon-soda', 'Lemon Soda', 'Juices', 60, 'Chilled lemon and sparkling soda.', true),
+  item('sweet-lemon-juice', 'Sweet Lemon Juice', 'Juices', 60, 'Sweet, freshly squeezed lemon juice served chilled.', true),
+  item('orange-juice', 'Orange Juice', 'Juices', 80, 'Fresh orange juice with a bright citrus flavour.', true),
+  item('sapota-juice', 'Sapota Juice', 'Juices', 90, 'Creamy juice blended from ripe sapota, also known as chikoo.', true),
+  item('mint-lime', 'Mint Lime', 'Juices', 70, 'A cool lime drink blended with fresh mint.', true),
+  item('lime-juice', 'Lime Juice', 'Juices', 40, 'Freshly squeezed lime juice served chilled.', true),
+  item('pineapple-lime', 'Pineapple Lime', 'Juices', 100, 'Sweet pineapple juice lifted with a squeeze of fresh lime.', true),
 
   item('egg', 'Egg', 'Evening Snacks', 15, 'A freshly prepared egg snack.', false),
   item('pathal', 'Pathal', 'Evening Snacks', 25, 'A traditional North Malabar rice-flour flatbread.', true),

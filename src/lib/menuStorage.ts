@@ -2,6 +2,15 @@ import { seedMenu } from '../data/menu';
 import type { MenuItem } from '../types';
 
 const STORAGE_KEY = 'corner-cafe-menu-v3';
+const JUICE_MIGRATION_KEY = 'corner-cafe-juice-seed-v1';
+const NEW_JUICE_IDS = new Set([
+  'sweet-lemon-juice',
+  'orange-juice',
+  'sapota-juice',
+  'mint-lime',
+  'lime-juice',
+  'pineapple-lime',
+]);
 
 export function readMenu(): MenuItem[] {
   try {
@@ -15,8 +24,18 @@ export function readMenu(): MenuItem[] {
       const demoPrice = demoPrices.get(item.id);
       return item.price === 0 && demoPrice ? { ...item, price: demoPrice } : item;
     });
-    if (menu.some((item, index) => item.price !== storedMenu[index]?.price)) {
-      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(menu)); } catch { /* Keep the in-memory migration if storage is unavailable. */ }
+    const juiceMigrationPending = localStorage.getItem(JUICE_MIGRATION_KEY) !== 'done';
+    if (juiceMigrationPending) {
+      const existingIds = new Set(menu.map(({ id }) => id));
+      menu.push(...seedMenu.filter(({ id }) => NEW_JUICE_IDS.has(id) && !existingIds.has(id)));
+    }
+    const menuChanged = menu.length !== storedMenu.length
+      || menu.some((item, index) => item.price !== storedMenu[index]?.price);
+    if (menuChanged || juiceMigrationPending) {
+      try {
+        if (menuChanged) localStorage.setItem(STORAGE_KEY, JSON.stringify(menu));
+        if (juiceMigrationPending) localStorage.setItem(JUICE_MIGRATION_KEY, 'done');
+      } catch { /* Keep the in-memory migration and retry if storage is unavailable. */ }
     }
     return menu;
   } catch {

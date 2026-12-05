@@ -1,5 +1,5 @@
 import { build } from 'vite';
-import { copyFile, readFile, writeFile } from 'node:fs/promises';
+import { copyFile, cp, readFile, writeFile } from 'node:fs/promises';
 import react from '@vitejs/plugin-react';
 
 await build({
@@ -30,4 +30,7 @@ const standalone = html.replace(
 await Promise.all([
   writeFile('index.html', standalone),
   copyFile('dist/dev.html', 'dist/index.html'),
+  copyFile('dist/file-preview/file-app.css', 'file-app.css'),
+  copyFile('dist/file-preview/file-app.iife.js', 'file-app.iife.js'),
+  cp('public/menu-items', 'menu-items', { recursive: true, force: true }),
 ]);

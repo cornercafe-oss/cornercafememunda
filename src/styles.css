@@ -139,3 +139,5 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
 @media(max-width:720px){
   .story-photo{grid-column:1/-1;height:210px;margin-top:8px}
 }
+.dish-price.price-pending{font-size:11px;letter-spacing:0;color:var(--brand-gold-ink)}
+.table-price.price-pending{font:600 9px var(--display);color:var(--brand-gold-ink)}

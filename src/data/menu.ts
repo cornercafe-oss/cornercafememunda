@@ -1,15 +1,55 @@
 import type { MenuItem } from '../types';
 
-const image = (id: string) => `https://images.unsplash.com/${id}?auto=format&fit=crop&w=900&q=82`;
+const item = (
+  id: string,
+  name: string,
+  category: string,
+  description: string,
+  vegetarian: boolean,
+): MenuItem => ({
+  id,
+  name,
+  category,
+  price: 0,
+  description,
+  image: `./menu-items/${id}.webp`,
+  available: true,
+  vegetarian,
+});
 
 export const seedMenu: MenuItem[] = [
-  { id: 'porotta', name: 'Kerala Porotta', category: 'Kerala favourites', price: 15, description: 'Flaky, layered and freshly made.', image: image('photo-1601050690597-df0568f70950'), available: true, vegetarian: true },
-  { id: 'alfaham', name: 'Chicken Alfaham', category: 'From the grill', price: 220, description: 'Smoky grilled chicken, full of flavour.', image: image('photo-1626082927389-6cd097cdc6ec'), available: true, vegetarian: false },
-  { id: 'mandi', name: 'Alfaham Mandi', category: 'From the grill', price: 280, description: 'Fragrant rice with charcoal chicken.', image: image('photo-1512058564366-18510be2db19'), available: true, vegetarian: false },
-  { id: 'chickenbiriyani', name: 'Chicken Biriyani', category: 'Kerala favourites', price: 160, description: 'Dum-cooked rice and tender chicken.', image: image('photo-1563379091339-03246963d96c'), available: true, vegetarian: false },
-  { id: 'beefroast', name: 'Kerala Beef Roast', category: 'Kerala favourites', price: 190, description: 'Slow-roasted with warm Kerala spices.', image: image('photo-1603894584373-5ac82b2ae398'), available: true, vegetarian: false },
-  { id: 'chicken65', name: 'Chicken 65', category: 'From the grill', price: 140, description: 'Crispy, spicy and made for sharing.', image: image('photo-1604908176997-125f25cc6f3d'), available: true, vegetarian: false },
-  { id: 'gheeroast', name: 'Ghee Roast Dosa', category: 'Small plates', price: 90, description: 'Golden and crisp with coconut chutney.', image: image('photo-1589301760014-d929f3979dbc'), available: true, vegetarian: true },
-  { id: 'lime', name: 'Fresh Lime', category: 'Something to sip', price: 35, description: 'Freshly squeezed, sweet or salted.', image: image('photo-1513558161293-cdaf765edfd7'), available: true, vegetarian: true },
-  { id: 'tea', name: 'Sulaimani Tea', category: 'Something to sip', price: 20, description: 'A warm, fragrant Malabar classic.', image: image('photo-1571934811356-5cc061b6821f'), available: false, vegetarian: true },
+  item('normal-al-faham', 'Normal Al Faham', 'Al Faham', 'Classic charcoal-grilled chicken with Al Faham spices.', false),
+  item('peri-peri-al-faham', 'Peri-Peri Al Faham', 'Al Faham', 'Grilled chicken with a bold peri-peri chilli marinade.', false),
+  item('honey-chilli-al-faham', 'Honey Chilli Al Faham', 'Al Faham', 'Grilled chicken finished with a sweet honey and chilli glaze.', false),
+
+  item('porotta', 'Porotta', 'Breads', 'Flaky layered flatbread, served warm.', true),
+  item('roti', 'Roti', 'Breads', 'Soft flatbread with lightly toasted edges.', true),
+  item('naan', 'Naan', 'Breads', 'Soft, tandoor-baked flatbread.', true),
+  item('butter-naan', 'Butter Naan', 'Breads', 'Soft naan finished with butter.', true),
+  item('kuboos', 'Kuboos', 'Breads', 'Soft, thin Arabian-style flatbread.', true),
+
+  item('chicken-chilli', 'Chicken Chilli', 'Chicken', 'Chicken tossed with chilli sauce, peppers and onions.', false),
+  item('chicken-curry', 'Chicken Curry', 'Chicken', 'Tender chicken simmered in a spiced curry.', false),
+  item('chicken-kadai', 'Chicken Kadai', 'Chicken', 'Chicken cooked with peppers and kadai spices.', false),
+  item('chicken-pepper', 'Chicken Pepper', 'Chicken', 'Chicken coated in a pepper-forward masala.', false),
+  item('beef-curry', 'Beef Curry', 'Beef', 'Beef simmered with warm Kerala spices.', false),
+  item('beef-pepper', 'Beef Pepper', 'Beef', 'Beef tossed with cracked black pepper and spices.', false),
+
+  item('kadala-curry', 'Kadala Curry', 'Vegetarian', 'Black chickpeas cooked in a Kerala-style curry.', true),
+  item('green-peas-curry', 'Green Peas Curry', 'Vegetarian', 'Green peas simmered in a gently spiced curry.', true),
+  item('gobi-manchurian', 'Gobi Manchurian', 'Vegetarian', 'Crisp cauliflower tossed in a tangy chilli sauce.', true),
+
+  item('pineapple-juice', 'Pineapple Juice', 'Juices', 'Refreshing juice made with sweet pineapple.', true),
+  item('lemon-soda', 'Lemon Soda', 'Juices', 'Chilled lemon and sparkling soda.', true),
+
+  item('egg', 'Egg', 'Evening Snacks', 'A freshly prepared egg snack.', false),
+  item('pathal', 'Pathal', 'Evening Snacks', 'A traditional North Malabar rice-flour flatbread.', true),
+  item('egg-pathal', 'Egg + Pathal', 'Evening Snacks', 'Warm pathal served with egg.', false),
+  item('meen-kay', 'Meen Kay', 'Evening Snacks', 'A savoury Malabar-style fish snack.', false),
+  item('unnakaya', 'Unnakaya', 'Evening Snacks', 'A golden ripe-plantain snack with sweet coconut filling.', false),
+
+  item('tea', 'Tea', 'Hot Drinks', 'Freshly brewed tea, served hot.', true),
+  item('black-tea', 'Black Tea', 'Hot Drinks', 'Fragrant tea brewed without milk.', true),
+  item('coffee', 'Coffee', 'Hot Drinks', 'Freshly brewed coffee, served hot.', true),
+  item('boost', 'Boost', 'Hot Drinks', 'A warm, comforting malted drink.', true),
 ];

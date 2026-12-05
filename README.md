@@ -32,3 +32,9 @@ This project is a front end only. Menu edits are saved to the current browser an
 - `src/data/` — starter menu data
 - `src/lib/` — browser persistence
 - `src/styles.css` — responsive styling and accessibility states
+
+## Menu photos and starter pricing
+
+- Each seed dish has its own square WebP photo in `public/menu-items/`, named to match its menu ID.
+- The photo folder is served by Vite and copied into the project-root `menu-items/` folder during `npm run build` so the self-contained `index.html` preview can load it from a `file:///` URL.
+- Prices were not supplied, so seed dishes display `Price not set`. Add the cafe's actual prices in Menu management before publishing them to customers.

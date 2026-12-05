@@ -1,7 +1,7 @@
 import { seedMenu } from '../data/menu';
 import type { MenuItem } from '../types';
 
-const STORAGE_KEY = 'corner-cafe-menu-v2';
+const STORAGE_KEY = 'corner-cafe-menu-v3';
 
 export function readMenu(): MenuItem[] {
   try {

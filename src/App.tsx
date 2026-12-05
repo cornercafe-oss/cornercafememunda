@@ -1,13 +1,15 @@
-import { useCallback, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import { AdminPage } from './pages/AdminPage';
 import { MenuPage } from './pages/MenuPage';
 import { MenuItemDialog } from './components/MenuItemDialog';
 import { Toast } from './components/Toast';
+import { seedMenu } from './data/menu';
 import { readMenu, saveMenu } from './lib/menuStorage';
 import type { MenuItem, MenuItemDraft } from './types';
 
 export default function App() {
   const [menu, setMenu] = useState<MenuItem[]>(readMenu);
+  const categories = useMemo(() => [...new Set([...seedMenu, ...menu].map((item) => item.category))].sort((a, b) => a.localeCompare(b)), [menu]);
   const [view, setView] = useState<'customer' | 'admin'>('customer');
   const [editing, setEditing] = useState<MenuItem | null | undefined>(undefined);
   const [toast, setToast] = useState('');
@@ -57,7 +59,7 @@ export default function App() {
     {view === 'customer'
       ? <MenuPage menu={menu} onManage={() => setView('admin')} />
       : <AdminPage menu={menu} onBack={() => setView('customer')} onAdd={() => setEditing(null)} onEdit={setEditing} onToggle={toggleAvailability} onDelete={deleteItem} />}
-    {editing !== undefined && <MenuItemDialog item={editing} onClose={() => setEditing(undefined)} onSave={saveItem} />}
+    {editing !== undefined && <MenuItemDialog item={editing} categories={categories} onClose={() => setEditing(undefined)} onSave={saveItem} />}
     <Toast message={toast} error={toastError} />
   </>;
 }

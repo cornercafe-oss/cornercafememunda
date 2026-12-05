@@ -1,6 +1,7 @@
 node_modules/
 dist/
 /menu-items/
+/images/
 .vite/
 *.log
 .DS_Store

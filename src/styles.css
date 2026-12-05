@@ -148,3 +148,45 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
 .search-clear{width:27px;height:27px;flex:none;display:grid;place-items:center;padding:0;border:0;border-radius:50%;background:#fff3bd;color:var(--brand-navy)}
 .search-clear:hover{background:#ffe68a}
 @media(max-width:720px){.menu-controls .search-field{width:100%;min-width:0;height:44px}}
+
+/* Match the Corner Cafe storefront identity across the customer and admin views. */
+.brand{gap:10px;padding:5px 13px 5px 5px;border-radius:999px;background:var(--brand-charcoal);color:#fff;box-shadow:0 4px 14px #17191c1c;text-decoration:none}
+.brand-mark{width:52px;height:52px;flex:none;overflow:hidden;border:2px solid #fff;border-radius:50%;background:#fff;padding:2px;color:var(--brand-navy)}
+.brand-mark img{display:block;width:100%;height:100%;object-fit:contain}
+.brand-wordmark{min-width:0}
+.brand-wordmark strong{font:800 19px/1.05 var(--display);letter-spacing:.1px;color:var(--brand-yellow);white-space:nowrap}
+.brand-wordmark strong span{color:var(--brand-yellow)}
+.brand-wordmark small{display:flex;align-items:center;gap:5px;margin-top:5px;color:#f5f2ec;font-size:10px;font-weight:500;letter-spacing:.1px;white-space:nowrap}
+.brand-wordmark small svg{flex:none;color:var(--brand-yellow)}
+.admin-sidebar .brand{width:100%;padding:6px;border-radius:14px;gap:8px;margin:0 0 22px}
+.admin-sidebar .brand-mark{width:42px;height:42px}
+.admin-sidebar .brand-wordmark strong{font-size:13px}
+.admin-sidebar .brand-wordmark small{font-size:8px;gap:3px}
+.brand-compact{gap:6px;padding:4px 9px 4px 4px}
+.brand-compact .brand-mark{width:34px;height:34px}
+.brand-compact .brand-wordmark strong{font-size:13px}
+.brand-compact .brand-wordmark small{font-size:7px;letter-spacing:0;margin-top:3px}
+.field-label>select{display:block;width:100%;height:40px;margin-top:7px;padding:0 11px;border:1px solid #e5e8e1;border-radius:7px;background:#fff;color:#30372e;font-size:11px;font-weight:400}
+.field-label>select:focus{border-color:#d6b32a;outline:none;box-shadow:0 0 0 3px #ffd4002a}
+.admin-stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media(max-width:720px){
+  .admin-stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .site-header .brand{gap:6px;padding-right:8px}
+  .site-header .brand-mark{width:38px;height:38px}
+  .site-header .brand-wordmark strong{font-size:13px}
+  .site-header .brand-wordmark small{font-size:8px}
+  .admin-sidebar .brand{width:42px;height:42px;justify-content:center;margin:0 auto 25px;padding:0;border-radius:50%;background:transparent;box-shadow:none}
+  .admin-sidebar .brand-mark{width:38px;height:38px}
+  .admin-sidebar .brand-wordmark{display:none}
+  .brand-compact{padding-right:7px}
+  .brand-compact .brand-mark{width:30px;height:30px}
+  .brand-compact .brand-wordmark strong{font-size:11px}
+  .brand-compact .brand-wordmark small{display:none}
+}
+@media(max-width:359px){
+  .site-header .brand-mark{width:34px;height:34px}
+  .site-header .brand-wordmark strong{font-size:11px}
+  .site-header .brand-wordmark small{font-size:7px}
+  .admin-stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .stat-card:last-child{grid-column:auto}
+}

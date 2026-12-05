@@ -2,10 +2,10 @@ import { useEffect, useState, type FormEvent } from 'react';
 import { ImagePlus, X } from 'lucide-react';
 import type { MenuItem, MenuItemDraft } from '../types';
 
-type Props = { item: MenuItem | null; onClose: () => void; onSave: (draft: MenuItemDraft) => void };
+type Props = { item: MenuItem | null; categories: string[]; onClose: () => void; onSave: (draft: MenuItemDraft) => void };
 const blank: MenuItemDraft = { name: '', category: '', price: 0, description: '', image: '', available: true, vegetarian: false };
 
-export function MenuItemDialog({ item, onClose, onSave }: Props) {
+export function MenuItemDialog({ item, categories, onClose, onSave }: Props) {
   const [draft, setDraft] = useState<MenuItemDraft>(item ? { ...item } : blank);
   const [imageError, setImageError] = useState(false);
 
@@ -29,7 +29,7 @@ export function MenuItemDialog({ item, onClose, onSave }: Props) {
         <form onSubmit={submit}>
           <label className="field-label">Dish name<input autoFocus maxLength={55} required value={draft.name} onChange={(e) => update('name', e.target.value)} placeholder="e.g. Chicken biriyani" /></label>
           <div className="field-row">
-            <label className="field-label">Category<input maxLength={35} required value={draft.category} onChange={(e) => update('category', e.target.value)} placeholder="e.g. Kerala favourites" /></label>
+            <label className="field-label">Category<select required value={draft.category} onChange={(e) => update('category', e.target.value)} aria-label="Dish category"><option value="" disabled>Choose a category</option>{categories.map((category) => <option key={category} value={category}>{category}</option>)}</select></label>
             <label className="field-label">Price <span className="input-prefix"><b>₹</b><input type="number" required min="0" max="100000" step="1" value={draft.price || ''} onChange={(e) => update('price', Number(e.target.value))} placeholder="0" /></span></label>
           </div>
           <label className="field-label">Description <span className="field-optional">Optional</span><textarea rows={3} maxLength={120} value={draft.description} onChange={(e) => update('description', e.target.value)} placeholder="A short, tasty description" /></label>

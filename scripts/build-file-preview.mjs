@@ -33,4 +33,5 @@ await Promise.all([
   copyFile('dist/file-preview/file-app.css', 'file-app.css'),
   copyFile('dist/file-preview/file-app.iife.js', 'file-app.iife.js'),
   cp('public/menu-items', 'menu-items', { recursive: true, force: true }),
+  cp('public/images', 'images', { recursive: true, force: true }),
 ]);

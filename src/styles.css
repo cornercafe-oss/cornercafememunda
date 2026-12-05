@@ -190,3 +190,18 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
   .admin-stats{grid-template-columns:repeat(2,minmax(0,1fr))}
   .stat-card:last-child{grid-column:auto}
 }
+
+/* Keep the whole plated dish visible in menu cards, with a tighter details area. */
+.dish-photo{background:#f2eee6}
+.dish-photo>img{object-fit:contain;object-position:center;transform:none;transition:opacity .2s}
+.dish-card:hover .dish-photo>img{transform:none}
+.dish-info{padding:12px 13px 11px}
+.dish-info h3{margin:5px 0 3px}
+.dish-info p{height:15px;font-size:10px}
+.dish-bottom{margin-top:9px;padding-top:8px}
+@media(max-width:720px){
+  .dish-info{padding:10px 10px 9px}
+  .dish-info h3{font-size:13px;margin:4px 0 3px}
+  .dish-info p{height:14px;font-size:9px}
+  .dish-bottom{margin-top:8px;padding-top:7px}
+}

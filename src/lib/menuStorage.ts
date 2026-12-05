@@ -9,7 +9,16 @@ export function readMenu(): MenuItem[] {
     if (!stored) return seedMenu;
     const parsed: unknown = JSON.parse(stored);
     if (!Array.isArray(parsed)) return seedMenu;
-    return parsed.filter(isMenuItem);
+    const storedMenu = parsed.filter(isMenuItem);
+    const demoPrices = new Map(seedMenu.map(({ id, price }) => [id, price]));
+    const menu = storedMenu.map((item) => {
+      const demoPrice = demoPrices.get(item.id);
+      return item.price === 0 && demoPrice ? { ...item, price: demoPrice } : item;
+    });
+    if (menu.some((item, index) => item.price !== storedMenu[index]?.price)) {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(menu)); } catch { /* Keep the in-memory migration if storage is unavailable. */ }
+    }
+    return menu;
   } catch {
     return seedMenu;
   }

@@ -206,7 +206,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
 @media(max-width:720px){
   .dish-photo>img.dish-photo-main{height:calc(100% - 12px);transform:translateY(18px)}
   .dish-card:hover .dish-photo>img.dish-photo-main{transform:translateY(18px)}
-  .dish-info{padding:6px 10px 5px}
+  .dish-info{padding:6px 10px 3px}
   .dish-info h3{font-size:13px;margin:2px 0 1px}
   .dish-info p{height:11px;font-size:9px;line-height:11px}
   .dish-bottom{margin-top:4px;padding-top:4px}

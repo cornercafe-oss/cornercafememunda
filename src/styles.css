@@ -191,12 +191,10 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
   .stat-card:last-child{grid-column:auto}
 }
 
-/* Show each complete plate while blending the photo edge to edge into its frame. */
-.dish-photo{isolation:isolate;overflow:hidden;background:#f2eee6}
-.dish-photo>img.dish-photo-backdrop{position:absolute;inset:-12px;z-index:0;width:calc(100% + 24px);height:calc(100% + 24px);max-width:none;object-fit:cover;object-position:center;filter:blur(16px) saturate(.82);opacity:.46;transform:scale(1.06)}
-.dish-photo>img.dish-photo-main{position:relative;z-index:1;width:100%;height:calc(100% - 8px);max-width:100%;object-fit:contain;object-position:center;transform:translateY(16px)}
-.dish-card:hover .dish-photo>img.dish-photo-backdrop{transform:scale(1.06)}
-.dish-card:hover .dish-photo>img.dish-photo-main{transform:translateY(16px)}
+/* Menu photos use the square source ratio, so every plate fills its frame without cropping. */
+.dish-photo{height:auto;aspect-ratio:1/1;isolation:isolate;overflow:hidden;background:#f2eee6}
+.dish-photo>img.dish-photo-main{position:absolute;inset:0;z-index:1;width:100%;height:100%;max-width:none;object-fit:cover;object-position:center;transform:none}
+.dish-card:hover .dish-photo>img.dish-photo-main{transform:scale(1.035)}
 .diet-badge{z-index:2}
 .dish-info{padding:8px 12px 6px}
 .dish-category{line-height:1}
@@ -204,8 +202,9 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
 .dish-info p{height:13px;font-size:10px;line-height:13px}
 .dish-bottom{margin-top:5px;padding-top:4px;line-height:1}
 @media(max-width:720px){
-  .dish-photo>img.dish-photo-main{height:calc(100% - 12px);transform:translateY(18px)}
-  .dish-card:hover .dish-photo>img.dish-photo-main{transform:translateY(18px)}
+  .dish-photo{height:auto;aspect-ratio:1/1}
+  .dish-photo>img.dish-photo-main{height:100%;transform:none}
+  .dish-card:hover .dish-photo>img.dish-photo-main{transform:scale(1.035)}
   .dish-info{padding:6px 10px 3px}
   .dish-info h3{font-size:13px;margin:2px 0 1px}
   .dish-info p{height:11px;font-size:9px;line-height:11px}

@@ -38,7 +38,6 @@ export function MenuPage({ menu, onManage }: Props) {
               {visible.map((item) => (
                 <article className="dish-card" key={item.id}>
                   <div className="dish-photo">
-                    <img className="dish-photo-backdrop" src={item.image} alt="" aria-hidden="true" loading="lazy" onError={(event) => { event.currentTarget.src = fallbackDishImage; }} />
                     <img className="dish-photo-main" src={item.image} alt={item.name} loading="lazy" onError={(event) => { event.currentTarget.src = fallbackDishImage; }} />
                     <span className="diet-badge" title={item.vegetarian ? 'Vegetarian' : 'Non-vegetarian'}>{item.vegetarian ? <Leaf size={13} /> : <span className="nonveg-dot" />}{item.vegetarian ? 'VEG' : 'NON-VEG'}</span>
                   </div>

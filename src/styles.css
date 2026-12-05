@@ -141,3 +141,10 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
 }
 .dish-price.price-pending{font-size:11px;letter-spacing:0;color:var(--brand-gold-ink)}
 .table-price.price-pending{font:600 9px var(--display);color:var(--brand-gold-ink)}
+
+/* Make dish search easy to spot and clear. */
+.menu-controls .search-field{min-width:280px;height:44px;border-color:#ded6c5;background:#fff;box-shadow:0 4px 14px #1a170b0b}
+.menu-controls .search-field:focus-within{border-color:#d6b32a;box-shadow:0 0 0 3px #ffd4002a}
+.search-clear{width:27px;height:27px;flex:none;display:grid;place-items:center;padding:0;border:0;border-radius:50%;background:#fff3bd;color:var(--brand-navy)}
+.search-clear:hover{background:#ffe68a}
+@media(max-width:720px){.menu-controls .search-field{width:100%;min-width:0;height:44px}}

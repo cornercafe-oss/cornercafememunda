@@ -295,7 +295,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
 /* Rounded, logo-matched customer brand badge */
 .site-header .brand-customer{
   grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);
-  height:160px;
+  height:145px;
   padding:10px;
   border:2px solid var(--brand-yellow);
   border-radius:999px;
@@ -303,7 +303,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
   box-shadow:0 18px 48px #0b2f7030;
 }
 .site-header .brand-customer .brand-mark{
-  width:clamp(90px,16vw,122px);
+  width:clamp(90px,15vw,112px);
   height:auto;
   aspect-ratio:1;
   justify-self:center;
@@ -321,19 +321,19 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
   background:transparent;
 }
 .site-header .brand-customer .brand-wordmark strong{flex-direction:row;align-items:center;gap:8px;color:#fff;font-size:clamp(21px,3.8vw,32px);line-height:1.1;white-space:nowrap}
-.site-header .brand-customer .brand-wordmark strong span:first-child{color:#fff}
+.site-header .brand-customer .brand-wordmark strong span:first-child{color:var(--brand-yellow)}
 .site-header .brand-customer .brand-wordmark strong span:last-child{color:var(--brand-yellow)}
 .site-header .brand-customer .brand-wordmark small{color:#fff}
 .site-header .brand-customer .brand-wordmark small svg{color:var(--brand-yellow)}
 .category-pill{font-weight:700}
 @media(max-width:720px){
   .site-header .brand-customer{
-    height:clamp(160px,30vw,200px);
+    height:clamp(125px,20vw,145px);
     padding:8px;
     border-radius:999px;
   }
-  .site-header .brand-customer .brand-mark{width:min(82%,122px);padding:6px;border-width:3px}
-  .site-header .brand-customer .brand-wordmark{gap:9px;padding:10px clamp(7px,2.5vw,18px)}
+  .site-header .brand-customer .brand-mark{width:min(78%,100px);padding:6px;border-width:3px}
+  .site-header .brand-customer .brand-wordmark{gap:8px;padding:8px clamp(7px,2.5vw,18px)}
   .site-header .brand-customer .brand-wordmark strong{font-size:clamp(20px,5.8vw,32px)}
   .site-header .brand-customer .brand-wordmark small{font-size:clamp(9px,2.5vw,13px);white-space:nowrap}
   .category-pill{font-weight:700}

@@ -3,6 +3,7 @@ import type { MenuItem } from '../types';
 
 const STORAGE_KEY = 'corner-cafe-menu-v3';
 const JUICE_MIGRATION_KEY = 'corner-cafe-juice-seed-v1';
+const SHAWARMA_MIGRATION_KEY = 'corner-cafe-shawarma-seed-v1';
 const NEW_JUICE_IDS = new Set([
   'sweet-lemon-juice',
   'orange-juice',
@@ -11,6 +12,7 @@ const NEW_JUICE_IDS = new Set([
   'lime-juice',
   'pineapple-lime',
 ]);
+const NEW_SHAWARMA_IDS = new Set(['shawarma', 'plate-shawarma']);
 
 export function readMenu(): MenuItem[] {
   try {
@@ -25,16 +27,22 @@ export function readMenu(): MenuItem[] {
       return item.price === 0 && demoPrice ? { ...item, price: demoPrice } : item;
     });
     const juiceMigrationPending = localStorage.getItem(JUICE_MIGRATION_KEY) !== 'done';
-    if (juiceMigrationPending) {
+    const shawarmaMigrationPending = localStorage.getItem(SHAWARMA_MIGRATION_KEY) !== 'done';
+    if (juiceMigrationPending || shawarmaMigrationPending) {
       const existingIds = new Set(menu.map(({ id }) => id));
-      menu.push(...seedMenu.filter(({ id }) => NEW_JUICE_IDS.has(id) && !existingIds.has(id)));
+      const itemsToMigrate = new Set([
+        ...(juiceMigrationPending ? NEW_JUICE_IDS : []),
+        ...(shawarmaMigrationPending ? NEW_SHAWARMA_IDS : []),
+      ]);
+      menu.push(...seedMenu.filter(({ id }) => itemsToMigrate.has(id) && !existingIds.has(id)));
     }
     const menuChanged = menu.length !== storedMenu.length
       || menu.some((item, index) => item.price !== storedMenu[index]?.price);
-    if (menuChanged || juiceMigrationPending) {
+    if (menuChanged || juiceMigrationPending || shawarmaMigrationPending) {
       try {
         if (menuChanged) localStorage.setItem(STORAGE_KEY, JSON.stringify(menu));
         if (juiceMigrationPending) localStorage.setItem(JUICE_MIGRATION_KEY, 'done');
+        if (shawarmaMigrationPending) localStorage.setItem(SHAWARMA_MIGRATION_KEY, 'done');
       } catch { /* Keep the in-memory migration and retry if storage is unavailable. */ }
     }
     return menu;

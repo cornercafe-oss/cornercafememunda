@@ -232,3 +232,6 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
   .footer-inner>span{width:100%;max-width:none;text-align:center}
   .footer-actions{justify-content:center}
 }
+@media(max-width:720px){
+  .story-photo{height:min(320px,max(220px,calc((100vw - 64px)*.73)))}
+}

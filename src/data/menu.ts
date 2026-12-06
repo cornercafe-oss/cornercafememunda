@@ -23,6 +23,9 @@ export const seedMenu: MenuItem[] = [
   item('peri-peri-al-faham', 'Peri-Peri Al Faham', 'Al Faham', 280, 'Grilled chicken with a bold peri-peri chilli marinade.', false),
   item('honey-chilli-al-faham', 'Honey Chilli Al Faham', 'Al Faham', 300, 'Grilled chicken finished with a sweet honey and chilli glaze.', false),
 
+  item('shawarma', 'Shawarma', 'Shawarma', 100, 'Spiced chicken, crisp vegetables and garlic sauce wrapped in soft kuboos.', false),
+  item('plate-shawarma', 'Plate Shawarma', 'Shawarma', 180, 'Sliced shawarma chicken served with fries, pickles, kuboos and garlic mayonnaise.', false),
+
   item('porotta', 'Porotta', 'Breads', 15, 'Flaky layered flatbread, served warm.', true),
   item('roti', 'Roti', 'Breads', 20, 'Soft flatbread with lightly toasted edges.', true),
   item('naan', 'Naan', 'Breads', 35, 'Soft, tandoor-baked flatbread.', true),

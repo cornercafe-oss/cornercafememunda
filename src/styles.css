@@ -212,7 +212,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
 .site-header .brand-customer .brand-wordmark small{margin-top:5px;font-size:9px;letter-spacing:0;color:#777b72}
 .site-header .brand-customer .brand-wordmark small svg{color:var(--brand-navy)}
 .footer-actions{display:flex;align-items:center;gap:18px}
-.footer-manage{height:34px;padding:0 12px;font-size:11px}
+.footer-manage{height:31px;padding:0 10px;font-size:10px}
 .footer-actions>a{font-size:10px;color:#888d83;white-space:nowrap}
 .footer-actions>a:hover{color:var(--brand-red)}
 @media(max-width:720px){
@@ -223,7 +223,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
   .footer-inner{min-height:76px;gap:10px}
   .footer-inner>span{max-width:140px;font-size:8px}
   .footer-actions{gap:9px}
-  .footer-manage{height:31px;padding:0 9px;gap:5px;font-size:9px}
+  .footer-manage{height:29px;padding:0 8px;gap:5px;font-size:9px}
   .footer-manage svg{width:13px;height:13px}
   .footer-actions>a{font-size:9px}
 }

@@ -35,13 +35,12 @@ export function MenuPage({ menu, onManage }: Props) {
       <main>
         <section className="hero-section wrap">
           <div className="hero-copy">
-            <div className="hero-service-highlights" aria-label="Cafe services"><span>We take party orders</span><span>Home delivery available</span></div>
+            <div className="hero-service-highlights" aria-label="Cafe services"><a href="tel:+919061216864" aria-label="Call the cafe about party orders at 9061216864"><PhoneCall size={14} aria-hidden="true" />We take party orders</a><a href="tel:+919061216864" aria-label="Call the cafe about home delivery at 9061216864"><PhoneCall size={14} aria-hidden="true" />Home delivery available</a></div>
             <div className="hero-cta-stack">
               <a className="hero-call-button" href="tel:+919061216864"><PhoneCall size={17} aria-hidden="true" /><span>Call Now</span><strong>9061216864</strong></a>
               <a className="hero-call-button hero-menu-button" href="#menu"><UtensilsCrossed size={17} aria-hidden="true" /><span>Click to see our menu</span></a>
             </div>
-            <div className="hero-contact-grid" aria-label="Cafe contact and payment details">
-              <a href="tel:+919061211964"><span>Owner</span><strong>9061211964</strong></a>
+            <div className="hero-contact-grid hero-contact-payment" aria-label="Cafe payment details">
               <div className="gpay-contact"><span className="gpay-mark" aria-hidden="true"><span>G</span></span><span className="gpay-contact-copy"><span>GPay</span><strong>9061216864</strong></span></div>
             </div>
           </div>

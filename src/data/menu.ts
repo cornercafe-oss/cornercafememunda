@@ -1,4 +1,16 @@
-import type { MenuItem } from '../types';
+import type { ServingSizePrices } from '../types/database.types';
+
+type SeedMenuItem = {
+  id: string;
+  name: string;
+  category: string;
+  price: number;
+  sizePrices?: ServingSizePrices;
+  description: string;
+  image: string;
+  available: boolean;
+  vegetarian: boolean;
+};
 
 const item = (
   id: string,
@@ -7,7 +19,7 @@ const item = (
   price: number,
   description: string,
   vegetarian: boolean,
-): MenuItem => ({
+): SeedMenuItem => ({
   id,
   name,
   category,
@@ -18,7 +30,7 @@ const item = (
   vegetarian,
 });
 
-export const seedMenu: MenuItem[] = [
+export const seedMenu: SeedMenuItem[] = [
   item('normal-al-faham', 'Normal Al Faham', 'Al Faham', 250, 'Classic charcoal-grilled chicken with Al Faham spices.', false),
   item('peri-peri-al-faham', 'Peri-Peri Al Faham', 'Al Faham', 280, 'Grilled chicken with a bold peri-peri chilli marinade.', false),
   item('honey-chilli-al-faham', 'Honey Chilli Al Faham', 'Al Faham', 300, 'Grilled chicken finished with a sweet honey and chilli glaze.', false),
@@ -64,7 +76,7 @@ export const seedMenu: MenuItem[] = [
   item('boost', 'Boost', 'Hot Drinks', 30, 'A warm, comforting malted drink.', true),
 ];
 
-const demoSizePrices: Record<string, NonNullable<MenuItem['sizePrices']>> = {
+const demoSizePrices: Record<string, ServingSizePrices> = {
   'normal-al-faham': { full: 250, half: 150, quarter: 90 },
   'peri-peri-al-faham': { full: 280, half: 170, quarter: 100 },
   'honey-chilli-al-faham': { full: 300, half: 180, quarter: 110 },

@@ -1,53 +1,416 @@
-import { useEffect, useState, type FormEvent } from 'react';
-import { ImagePlus, X } from 'lucide-react';
-import type { MenuItem, MenuItemDraft } from '../types';
+import { useEffect, useState, type ChangeEvent, type FormEvent } from 'react';
+import { ImagePlus, Trash2, Upload, X } from 'lucide-react';
+import type { MenuCategory, MenuItem, MenuItemDraft } from '../types';
 import { usesSizePrices } from '../lib/menuPricing';
+import { validateMenuImageFile } from '../services/storageService';
 
-type Props = { item: MenuItem | null; categories: string[]; onClose: () => void; onSave: (draft: MenuItemDraft) => void };
-const blank: MenuItemDraft = { name: '', category: '', price: 0, description: '', image: '', available: true, vegetarian: false };
+type Props = {
+  item: MenuItem | null;
+  categories: MenuCategory[];
+  defaultOrder: number;
+  onClose: () => void;
+  onSave: (draft: MenuItemDraft) => Promise<void>;
+};
 
-export function MenuItemDialog({ item, categories, onClose, onSave }: Props) {
-  const [draft, setDraft] = useState<MenuItemDraft>(item ? { ...item } : blank);
+export function MenuItemDialog({ item, categories, defaultOrder, onClose, onSave }: Props) {
+  const [draft, setDraft] = useState<MenuItemDraft>(() =>
+    item
+      ? {
+          name: item.name,
+          categoryId: item.categoryId,
+          category: item.category,
+          price: item.price,
+          sizePrices: item.sizePrices,
+          description: item.description,
+          imageUrl: item.imageUrl,
+          imageKey: item.imageKey,
+          imageFile: null,
+          removeImage: false,
+          available: item.available,
+          isActive: item.isActive,
+          displayOrder: item.displayOrder,
+          vegetarian: item.vegetarian,
+        }
+      : {
+          name: '',
+          categoryId: '',
+          category: '',
+          price: 0,
+          description: '',
+          imageUrl: '',
+          imageKey: null,
+          imageFile: null,
+          removeImage: false,
+          available: true,
+          isActive: true,
+          displayOrder: defaultOrder,
+          vegetarian: false,
+        },
+  );
+  const [previewObjectUrl, setPreviewObjectUrl] = useState<string | null>(null);
   const [imageError, setImageError] = useState(false);
+  const [formError, setFormError] = useState('');
+  const [busy, setBusy] = useState(false);
 
   useEffect(() => {
-    const onKeyDown = (event: KeyboardEvent) => { if (event.key === 'Escape') onClose(); };
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape' && !busy) onClose();
+    };
     document.addEventListener('keydown', onKeyDown);
     document.body.style.overflow = 'hidden';
-    return () => { document.removeEventListener('keydown', onKeyDown); document.body.style.overflow = ''; };
-  }, [onClose]);
+    return () => {
+      document.removeEventListener('keydown', onKeyDown);
+      document.body.style.overflow = '';
+    };
+  }, [busy, onClose]);
 
-  const update = <K extends keyof MenuItemDraft>(key: K, value: MenuItemDraft[K]) => setDraft((current) => ({ ...current, [key]: value }));
+  useEffect(() => {
+    return () => {
+      if (previewObjectUrl) URL.revokeObjectURL(previewObjectUrl);
+    };
+  }, [previewObjectUrl]);
+
+  const update = <K extends keyof MenuItemDraft>(key: K, value: MenuItemDraft[K]) => {
+    setFormError('');
+    setDraft((current) => ({ ...current, [key]: value }));
+  };
+
   const hasServingSizes = usesSizePrices(draft.category);
-  const updateSizePrice = (key: 'full' | 'half' | 'quarter', value: number) => setDraft((current) => ({
-    ...current,
-    price: key === 'full' ? value : current.price,
-    sizePrices: { full: current.sizePrices?.full ?? current.price, half: current.sizePrices?.half ?? 0, quarter: current.sizePrices?.quarter ?? 0, [key]: value },
-  }));
-  const submit = (event: FormEvent<HTMLFormElement>) => {
+
+  const updateSizePrice = (key: 'full' | 'half' | 'quarter', value: number) => {
+    setFormError('');
+    setDraft((current) => ({
+      ...current,
+      price: key === 'full' ? value : current.price,
+      sizePrices: {
+        full: current.sizePrices?.full ?? current.price,
+        half: current.sizePrices?.half ?? 0,
+        quarter: current.sizePrices?.quarter ?? 0,
+        [key]: value,
+      },
+    }));
+  };
+
+  const handleFileChange = (event: ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    if (!file) return;
+    const validation = validateMenuImageFile(file);
+    if (validation) {
+      setFormError(validation);
+      event.target.value = '';
+      return;
+    }
+
+    if (previewObjectUrl) URL.revokeObjectURL(previewObjectUrl);
+    const nextUrl = URL.createObjectURL(file);
+    setPreviewObjectUrl(nextUrl);
+    setImageError(false);
+    setFormError('');
+    setDraft((current) => ({
+      ...current,
+      imageFile: file,
+      removeImage: false,
+    }));
+  };
+
+  const handleRemoveImage = () => {
+    if (previewObjectUrl) {
+      URL.revokeObjectURL(previewObjectUrl);
+      setPreviewObjectUrl(null);
+    }
+    setImageError(false);
+    setDraft((current) => ({
+      ...current,
+      imageFile: null,
+      imageUrl: '',
+      removeImage: true,
+    }));
+  };
+
+  const activePreviewUrl = previewObjectUrl || (draft.removeImage ? '' : draft.imageUrl);
+
+  const submit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    onSave({ ...draft, price: hasServingSizes ? draft.sizePrices?.full ?? 0 : draft.price, name: draft.name.trim(), category: draft.category.trim(), description: draft.description.trim(), image: draft.image.trim() });
+    const resolvedPrice = hasServingSizes ? draft.sizePrices?.full ?? 0 : draft.price;
+    if (!draft.name.trim()) {
+      setFormError('Enter a dish name.');
+      return;
+    }
+    if (!draft.categoryId) {
+      setFormError('Choose a category.');
+      return;
+    }
+    if (!Number.isFinite(resolvedPrice) || resolvedPrice < 0) {
+      setFormError('Enter a valid non-negative price.');
+      return;
+    }
+    if (hasServingSizes && draft.sizePrices) {
+      const { full, half, quarter } = draft.sizePrices;
+      if (![full, half, quarter].every((value) => Number.isFinite(value) && value >= 0)) {
+        setFormError('All serving-size prices must be 0 or greater.');
+        return;
+      }
+    }
+
+    setFormError('');
+    setBusy(true);
+    try {
+      await onSave({
+        ...draft,
+        price: resolvedPrice,
+        sizePrices: hasServingSizes ? draft.sizePrices : undefined,
+        name: draft.name.trim(),
+        category: draft.category.trim(),
+        description: draft.description.trim(),
+        imageUrl: draft.imageUrl.trim(),
+        displayOrder: Number.isFinite(draft.displayOrder) ? draft.displayOrder : 0,
+      });
+    } catch (reason) {
+      setFormError(reason instanceof Error ? reason.message : 'Could not save dish.');
+    } finally {
+      setBusy(false);
+    }
   };
 
   return (
-    <div className="dialog-backdrop" onMouseDown={(event) => { if (event.target === event.currentTarget) onClose(); }}>
+    <div
+      className="dialog-backdrop"
+      onMouseDown={(event) => {
+        if (event.target === event.currentTarget && !busy) onClose();
+      }}
+    >
       <section className="item-dialog" role="dialog" aria-modal="true" aria-labelledby="dialog-title">
-        <div className="dialog-heading"><div><span className="eyebrow">MENU EDITOR</span><h2 id="dialog-title">{item ? 'Edit dish' : 'Add a dish'}</h2><p>Keep the details clear and appetising.</p></div><button className="icon-button" type="button" onClick={onClose} aria-label="Close editor"><X size={19} /></button></div>
-        <form onSubmit={submit}>
-          <label className="field-label">Dish name<input autoFocus maxLength={55} required value={draft.name} onChange={(e) => update('name', e.target.value)} placeholder="e.g. Chicken biriyani" /></label>
-          <div className={`field-row${hasServingSizes ? ' field-row-single' : ''}`}>
-            <label className="field-label">Category<select required value={draft.category} onChange={(e) => {
-              const category = e.target.value;
-              setDraft((current) => ({ ...current, category, ...(usesSizePrices(category) ? { sizePrices: current.sizePrices ?? { full: current.price, half: 0, quarter: 0 } } : {}) }));
-            }} aria-label="Dish category"><option value="" disabled>Choose a category</option>{categories.map((category) => <option key={category} value={category}>{category}</option>)}</select></label>
-            {!hasServingSizes && <label className="field-label">Price <span className="input-prefix"><b>₹</b><input type="number" required min="1" max="100000" step="1" value={draft.price || ''} onChange={(e) => update('price', Number(e.target.value))} placeholder="0" /></span></label>}
+        <div className="dialog-heading">
+          <div>
+            <span className="eyebrow">MENU EDITOR</span>
+            <h2 id="dialog-title">{item ? 'Edit dish' : 'Add a dish'}</h2>
+            <p>Keep the details clear and appetising.</p>
           </div>
-          {hasServingSizes && <fieldset className="size-price-editor"><legend>Full, Half and Quarter prices</legend><div className="size-price-fields">{([['full', 'Full (F)'], ['half', 'Half (H)'], ['quarter', 'Quarter (Q)']] as const).map(([key, label]) => <label className="field-label" key={key}>{label}<span className="input-prefix"><b>₹</b><input type="number" required min="1" max="100000" step="1" value={draft.sizePrices?.[key] || ''} onChange={(e) => updateSizePrice(key, Number(e.target.value))} placeholder="0" /></span></label>)}</div></fieldset>}
-          <label className="field-label">Description <span className="field-optional">Optional</span><textarea rows={3} maxLength={120} value={draft.description} onChange={(e) => update('description', e.target.value)} placeholder="A short, tasty description" /></label>
-          <label className="field-label">Photo URL <span className="field-optional">Optional</span><span className="image-input"><ImagePlus size={17} /><input type="url" value={draft.image} onChange={(e) => { update('image', e.target.value); setImageError(false); }} placeholder="https://example.com/dish.jpg" /></span></label>
-          {draft.image && !imageError && <img className="dialog-image-preview" src={draft.image} alt="Dish preview" onError={() => setImageError(true)} />}
-          <div className="editor-options"><label className="check-option"><input type="checkbox" checked={draft.vegetarian} onChange={(e) => update('vegetarian', e.target.checked)} /><span className="veg-dot" />Vegetarian</label><label className="check-option"><input type="checkbox" checked={draft.available} onChange={(e) => update('available', e.target.checked)} />Available to customers</label></div>
-          <div className="dialog-actions"><button className="button-secondary" type="button" onClick={onClose}>Cancel</button><button className="button-primary" type="submit">{item ? 'Save changes' : 'Add to menu'}</button></div>
+          <button
+            className="icon-button"
+            type="button"
+            onClick={onClose}
+            aria-label="Close editor"
+            disabled={busy}
+          >
+            <X size={19} />
+          </button>
+        </div>
+
+        <form onSubmit={submit}>
+          <div className="field-row">
+            <label className="field-label">
+              Dish name
+              <input
+                autoFocus
+                maxLength={80}
+                required
+                value={draft.name}
+                onChange={(e) => update('name', e.target.value)}
+                placeholder="e.g. Chicken biriyani"
+                disabled={busy}
+              />
+            </label>
+            <label className="field-label">
+              Display order <span className="field-optional">Optional</span>
+              <input
+                type="number"
+                min={0}
+                max={9999}
+                step={1}
+                value={draft.displayOrder}
+                onChange={(e) => update('displayOrder', Number(e.target.value))}
+                disabled={busy}
+              />
+            </label>
+          </div>
+
+          <div className={`field-row${hasServingSizes ? ' field-row-single' : ''}`}>
+            <label className="field-label">
+              Category
+              <select
+                required
+                value={draft.categoryId}
+                onChange={(e) => {
+                  const nextId = e.target.value;
+                  const chosen = categories.find((cat) => cat.id === nextId);
+                  const categoryName = chosen?.name ?? '';
+                  setFormError('');
+                  setDraft((current) => ({
+                    ...current,
+                    categoryId: nextId,
+                    category: categoryName,
+                    ...(usesSizePrices(categoryName)
+                      ? { sizePrices: current.sizePrices ?? { full: current.price, half: 0, quarter: 0 } }
+                      : {}),
+                  }));
+                }}
+                aria-label="Dish category"
+                disabled={busy}
+              >
+                <option value="" disabled>
+                  Choose a category
+                </option>
+                {categories.map((cat) => (
+                  <option key={cat.id} value={cat.id}>
+                    {cat.name}{!cat.isActive ? ' (Hidden)' : ''}
+                  </option>
+                ))}
+              </select>
+            </label>
+            {!hasServingSizes && (
+              <label className="field-label">
+                Price
+                <span className="input-prefix">
+                  <b>₹</b>
+                  <input
+                    type="number"
+                    required
+                    min="0"
+                    max="100000"
+                    step="0.01"
+                    value={Number.isFinite(draft.price) ? draft.price : ''}
+                    onChange={(e) => update('price', Number(e.target.value))}
+                    placeholder="0"
+                    disabled={busy}
+                  />
+                </span>
+              </label>
+            )}
+          </div>
+
+          {hasServingSizes && (
+            <fieldset className="size-price-editor">
+              <legend>Full, Half and Quarter prices</legend>
+              <div className="size-price-fields">
+                {([
+                  ['full', 'Full (F)'],
+                  ['half', 'Half (H)'],
+                  ['quarter', 'Quarter (Q)'],
+                ] as const).map(([key, label]) => (
+                  <label className="field-label" key={key}>
+                    {label}
+                    <span className="input-prefix">
+                      <b>₹</b>
+                      <input
+                        type="number"
+                        required
+                        min="0"
+                        max="100000"
+                        step="0.01"
+                        value={draft.sizePrices?.[key] ?? ''}
+                        onChange={(e) => updateSizePrice(key, Number(e.target.value))}
+                        placeholder="0"
+                        disabled={busy}
+                      />
+                    </span>
+                  </label>
+                ))}
+              </div>
+            </fieldset>
+          )}
+
+          <label className="field-label">
+            Description <span className="field-optional">Optional</span>
+            <textarea
+              rows={3}
+              maxLength={200}
+              value={draft.description}
+              onChange={(e) => update('description', e.target.value)}
+              placeholder="A short, tasty description"
+              disabled={busy}
+            />
+          </label>
+
+          <div className="field-label">
+            Dish photo <span className="field-optional">WebP, PNG or JPEG (max 10 MB)</span>
+            <div className="image-upload-row">
+              <label className="image-upload-button">
+                {draft.imageFile ? <Upload size={15} /> : <ImagePlus size={15} />}
+                <span>
+                  {draft.imageFile
+                    ? draft.imageFile.name
+                    : activePreviewUrl
+                      ? 'Replace photo'
+                      : 'Upload dish photo'}
+                </span>
+                <input
+                  type="file"
+                  accept="image/webp,image/png,image/jpeg"
+                  onChange={handleFileChange}
+                  disabled={busy}
+                  hidden
+                />
+              </label>
+              {activePreviewUrl && (
+                <button
+                  type="button"
+                  className="button-secondary image-remove-button"
+                  onClick={handleRemoveImage}
+                  disabled={busy}
+                >
+                  <Trash2 size={14} /> Remove
+                </button>
+              )}
+            </div>
+          </div>
+
+          {activePreviewUrl && !imageError && (
+            <img
+              className="dialog-image-preview"
+              src={activePreviewUrl}
+              alt="Dish preview"
+              onError={() => setImageError(true)}
+            />
+          )}
+
+          <div className="editor-options">
+            <label className="check-option">
+              <input
+                type="checkbox"
+                checked={draft.vegetarian}
+                onChange={(e) => update('vegetarian', e.target.checked)}
+                disabled={busy}
+              />
+              <span className="veg-dot" />
+              Vegetarian
+            </label>
+            <label className="check-option">
+              <input
+                type="checkbox"
+                checked={draft.available}
+                onChange={(e) => update('available', e.target.checked)}
+                disabled={busy}
+              />
+              Available to customers
+            </label>
+            <label className="check-option">
+              <input
+                type="checkbox"
+                checked={draft.isActive}
+                onChange={(e) => update('isActive', e.target.checked)}
+                disabled={busy}
+              />
+              Active on menu
+            </label>
+          </div>
+
+          {formError && <p className="category-error" role="alert">{formError}</p>}
+
+          <div className="dialog-actions">
+            <button className="button-secondary" type="button" onClick={onClose} disabled={busy}>
+              Cancel
+            </button>
+            <button className="button-primary" type="submit" disabled={busy}>
+              {busy
+                ? draft.imageFile
+                  ? 'Uploading & saving…'
+                  : 'Saving…'
+                : item
+                  ? 'Save changes'
+                  : 'Add to menu'}
+            </button>
+          </div>
         </form>
       </section>
     </div>

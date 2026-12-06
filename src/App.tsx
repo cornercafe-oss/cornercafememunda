@@ -1,87 +1,385 @@
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { AdminPage } from './pages/AdminPage';
 import { MenuPage } from './pages/MenuPage';
+import { AdminLoginDialog } from './components/AdminLoginDialog';
+import { CategoryDialog } from './components/CategoryDialog';
+import { ConfirmDialog } from './components/ConfirmDialog';
 import { MenuItemDialog } from './components/MenuItemDialog';
-import { CreateCategoryDialog } from './components/CreateCategoryDialog';
 import { Toast } from './components/Toast';
-import { readCategories, readMenu, saveCategories, saveMenu } from './lib/menuStorage';
-import type { MenuItem, MenuItemDraft } from './types';
+import { restoreAdminSession, signInAdmin, signOutAdmin, type AdminUser } from './services/authService';
+import {
+  createCategory,
+  deleteCategory,
+  setCategoryActive,
+  updateCategory,
+} from './services/categoryService';
+import {
+  createMenuItem,
+  deleteMenuItem,
+  fetchCatalog,
+  setMenuItemActive,
+  setMenuItemAvailability,
+  subscribeToMenuChanges,
+  updateMenuItem,
+} from './services/menuService';
+import type { CategoryDraft, MenuCategory, MenuItem, MenuItemDraft } from './types';
+
+function isAdminPath(): boolean {
+  return typeof window !== 'undefined' && window.location.pathname.replace(/\/+$/, '') === '/admin';
+}
 
 export default function App() {
-  const [menu, setMenu] = useState<MenuItem[]>(readMenu);
-  const [categories, setCategories] = useState<string[]>(() => readCategories(menu));
-  const [view, setView] = useState<'customer' | 'admin'>('customer');
-  const [editing, setEditing] = useState<MenuItem | null | undefined>(undefined);
-  const [creatingCategory, setCreatingCategory] = useState(false);
+  const [menu, setMenu] = useState<MenuItem[]>([]);
+  const [categories, setCategories] = useState<MenuCategory[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState<string | null>(null);
+
+  const [view, setView] = useState<'customer' | 'admin'>(() => (isAdminPath() ? 'admin' : 'customer'));
+  const [adminUser, setAdminUser] = useState<AdminUser | null>(null);
+  const [authReady, setAuthReady] = useState(false);
+  const [loginOpen, setLoginOpen] = useState(false);
+
+  const [editingDish, setEditingDish] = useState<MenuItem | null | undefined>(undefined);
+  const [editingCategory, setEditingCategory] = useState<MenuCategory | null | undefined>(undefined);
+  const [confirmState, setConfirmState] = useState<{
+    title: string;
+    description: string;
+    actions: { label: string; tone: 'secondary' | 'danger' | 'primary'; run: () => Promise<void> }[];
+  } | null>(null);
+
+  const [pendingToggleIds, setPendingToggleIds] = useState<Record<string, boolean>>({});
+  const [pendingCategoryIds, setPendingCategoryIds] = useState<Record<string, boolean>>({});
+
   const [toast, setToast] = useState('');
   const [toastError, setToastError] = useState(false);
 
   const notify = useCallback((message: string, error = false) => {
     setToast(message);
     setToastError(error);
-    window.setTimeout(() => setToast(''), 2800);
+    window.setTimeout(() => setToast(''), 3200);
   }, []);
 
-  const commit = (nextMenu: MenuItem[], successMessage: string) => {
-    if (!saveMenu(nextMenu)) {
-      notify('Could not save changes. Browser storage may be full.', true);
-      return false;
+  const navigateTo = useCallback((nextView: 'customer' | 'admin') => {
+    setView(nextView);
+    const targetPath = nextView === 'admin' ? '/admin' : '/';
+    if (window.location.pathname !== targetPath && window.location.protocol !== 'file:') {
+      window.history.pushState({ view: nextView }, '', targetPath);
     }
-    setMenu(nextMenu);
-    notify(successMessage);
-    return true;
+  }, []);
+
+  useEffect(() => {
+    const onPopState = () => {
+      const wantsAdmin = isAdminPath();
+      if (wantsAdmin) {
+        setView('admin');
+        if (authReady && !adminUser) setLoginOpen(true);
+      } else {
+        setView('customer');
+        setLoginOpen(false);
+      }
+    };
+    window.addEventListener('popstate', onPopState);
+    return () => window.removeEventListener('popstate', onPopState);
+  }, [adminUser, authReady]);
+
+  useEffect(() => {
+    let active = true;
+    restoreAdminSession()
+      .then((user) => {
+        if (!active) return;
+        setAdminUser(user);
+        if (!user && isAdminPath()) {
+          setLoginOpen(true);
+        }
+      })
+      .catch(() => {
+        if (!active) return;
+        setAdminUser(null);
+        if (isAdminPath()) setLoginOpen(true);
+      })
+      .finally(() => {
+        if (active) setAuthReady(true);
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const refreshCatalog = useCallback(
+    async (options: { showLoading?: boolean; includeInactive?: boolean } = {}) => {
+      if (options.showLoading) {
+        setLoading(true);
+        setLoadError(null);
+      }
+      try {
+        const result = await fetchCatalog({ includeInactive: options.includeInactive });
+        setCategories(result.categories);
+        setMenu(result.menu);
+        setLoadError(null);
+      } catch (reason) {
+        const message =
+          reason instanceof Error
+            ? reason.message
+            : 'Unable to reach the menu database right now.';
+        setLoadError(message);
+      } finally {
+        if (options.showLoading) setLoading(false);
+      }
+    },
+    [],
+  );
+
+  const includeInactive = view === 'admin' && Boolean(adminUser);
+
+  useEffect(() => {
+    void refreshCatalog({ showLoading: true, includeInactive });
+  }, [includeInactive, refreshCatalog]);
+
+  useEffect(() => {
+    return subscribeToMenuChanges(() => {
+      void refreshCatalog({ includeInactive });
+    });
+  }, [includeInactive, refreshCatalog]);
+
+  const openAdmin = () => {
+    if (!authReady) return;
+    if (adminUser) {
+      navigateTo('admin');
+    } else {
+      setLoginOpen(true);
+    }
   };
 
-  const saveItem = (draft: MenuItemDraft) => {
-    if (draft.image && !/^https?:\/\//i.test(draft.image)) {
-      notify('Photo links must start with http:// or https://.', true);
-      return;
+  const handleCloseLogin = () => {
+    setLoginOpen(false);
+    if (view === 'admin' && !adminUser) {
+      navigateTo('customer');
     }
-    const isEditing = Boolean(editing);
-    const newId = globalThis.crypto?.randomUUID?.() ?? `${Date.now()}-${Math.random().toString(36).slice(2, 9)}`;
-    const nextItem: MenuItem = { ...draft, id: editing?.id ?? `dish-${newId}` };
-    const nextMenu = isEditing ? menu.map((item) => item.id === nextItem.id ? nextItem : item) : [...menu, nextItem];
-    if (commit(nextMenu, isEditing ? 'Dish updated.' : 'Dish added to the menu.')) setEditing(undefined);
   };
 
-  const addCategory = (name: string) => {
-    const normalizedName = name.trim();
-    if (!normalizedName) {
-      notify('Enter a category name.', true);
-      return;
-    }
-    if (categories.some((category) => category.toLocaleLowerCase() === normalizedName.toLocaleLowerCase())) {
-      notify('That category already exists.', true);
-      return;
-    }
-    const nextCategories = [...categories, normalizedName].sort((a, b) => a.localeCompare(b));
-    if (!saveCategories(nextCategories)) {
-      notify('Could not save the category. Browser storage may be full.', true);
-      return;
-    }
-    setCategories(nextCategories);
-    setCreatingCategory(false);
-    notify('Category created. You can now assign dishes to it.');
+  const handleAdminLogin = async (email: string, password: string) => {
+    const user = await signInAdmin(email, password);
+    setAdminUser(user);
+    setLoginOpen(false);
+    navigateTo('admin');
+    notify('Signed in to menu management.');
   };
 
-  const toggleAvailability = (id: string) => {
-    const target = menu.find((item) => item.id === id);
-    if (!target) return;
-    const next = menu.map((item) => item.id === id ? { ...item, available: !item.available } : item);
-    commit(next, `${target.name} marked ${target.available ? 'sold out' : 'available'}.`);
+  const handleAdminLogout = async () => {
+    try {
+      await signOutAdmin();
+      setAdminUser(null);
+      navigateTo('customer');
+      notify('Signed out.');
+    } catch {
+      notify('Could not sign out. Try again.', true);
+    }
   };
 
-  const deleteItem = (target: MenuItem) => {
-    if (!window.confirm(`Remove ${target.name} from the menu?`)) return;
-    commit(menu.filter((item) => item.id !== target.id), `${target.name} removed from the menu.`);
+  const handleSaveDish = async (draft: MenuItemDraft) => {
+    const chosenCategory = categories.find((cat) => cat.id === draft.categoryId);
+    const categoryName = chosenCategory?.name ?? draft.category;
+    if (editingDish) {
+      await updateMenuItem(editingDish, draft, categoryName);
+      notify('Dish updated.');
+    } else {
+      await createMenuItem(draft, categoryName);
+      notify('Dish added to the menu.');
+    }
+    setEditingDish(undefined);
+    await refreshCatalog({ includeInactive: true });
   };
 
-  return <>
-    {view === 'customer'
-      ? <MenuPage menu={menu} onManage={() => setView('admin')} />
-      : <AdminPage menu={menu} categories={categories} onBack={() => setView('customer')} onAdd={() => setEditing(null)} onAddCategory={() => setCreatingCategory(true)} onEdit={setEditing} onToggle={toggleAvailability} onDelete={deleteItem} />}
-    {editing !== undefined && <MenuItemDialog item={editing} categories={categories} onClose={() => setEditing(undefined)} onSave={saveItem} />}
-    {creatingCategory && <CreateCategoryDialog categories={categories} onClose={() => setCreatingCategory(false)} onSave={addCategory} />}
-    <Toast message={toast} error={toastError} />
-  </>;
+  const handleToggleAvailability = async (target: MenuItem) => {
+    if (pendingToggleIds[target.id]) return;
+    setPendingToggleIds((prev) => ({ ...prev, [target.id]: true }));
+    const nextAvailable = !target.available;
+    try {
+      await setMenuItemAvailability(target.id, nextAvailable);
+      setMenu((prev) =>
+        prev.map((item) => (item.id === target.id ? { ...item, available: nextAvailable } : item)),
+      );
+      notify(`${target.name} marked ${nextAvailable ? 'available' : 'sold out'}.`);
+    } catch (reason) {
+      notify(
+        reason instanceof Error ? `Could not update availability: ${reason.message}` : 'Could not update availability.',
+        true,
+      );
+    } finally {
+      setPendingToggleIds((prev) => {
+        const next = { ...prev };
+        delete next[target.id];
+        return next;
+      });
+    }
+  };
+
+  const handleRemoveDish = (target: MenuItem) => {
+    const toggleActiveLabel = target.isActive ? 'Deactivate (hide from menu)' : 'Reactivate on menu';
+    setConfirmState({
+      title: `Manage "${target.name}"`,
+      description: target.isActive
+        ? 'Deactivating hides this dish from customers without losing its data, or you can permanently delete it and its stored photo.'
+        : 'Reactivate this dish on the customer menu, or permanently delete it and its stored photo.',
+      actions: [
+        {
+          label: toggleActiveLabel,
+          tone: 'secondary',
+          run: async () => {
+            await setMenuItemActive(target.id, !target.isActive);
+            await refreshCatalog({ includeInactive: true });
+            notify(target.isActive ? `${target.name} hidden from customer menu.` : `${target.name} restored to customer menu.`);
+          },
+        },
+        {
+          label: 'Delete permanently',
+          tone: 'danger',
+          run: async () => {
+            await deleteMenuItem(target);
+            await refreshCatalog({ includeInactive: true });
+            notify(`${target.name} permanently deleted.`);
+          },
+        },
+      ],
+    });
+  };
+
+  const handleSaveCategory = async (draft: CategoryDraft) => {
+    if (editingCategory) {
+      await updateCategory(editingCategory.id, draft);
+      notify('Category updated.');
+    } else {
+      await createCategory(draft);
+      notify('Category created. You can now assign dishes to it.');
+    }
+    setEditingCategory(undefined);
+    await refreshCatalog({ includeInactive: true });
+  };
+
+  const handleToggleCategoryActive = async (cat: MenuCategory) => {
+    if (pendingCategoryIds[cat.id]) return;
+    setPendingCategoryIds((prev) => ({ ...prev, [cat.id]: true }));
+    try {
+      await setCategoryActive(cat.id, !cat.isActive);
+      await refreshCatalog({ includeInactive: true });
+      notify(
+        !cat.isActive
+          ? `${cat.name} activated on customer menu.`
+          : `${cat.name} hidden (dishes preserved).`,
+      );
+    } catch (reason) {
+      notify(reason instanceof Error ? reason.message : 'Could not update category.', true);
+    } finally {
+      setPendingCategoryIds((prev) => {
+        const next = { ...prev };
+        delete next[cat.id];
+        return next;
+      });
+    }
+  };
+
+  const handleDeleteCategory = (cat: MenuCategory) => {
+    const dishCount = menu.filter((item) => item.categoryId === cat.id).length;
+    setConfirmState({
+      title: `Delete "${cat.name}"?`,
+      description:
+        dishCount > 0
+          ? `This category currently contains ${dishCount} ${dishCount === 1 ? 'dish' : 'dishes'}. Move or delete those dishes first, or hide the category instead.`
+          : 'This will permanently remove the empty category.',
+      actions: [
+        ...(cat.isActive
+          ? [
+              {
+                label: 'Hide category',
+                tone: 'secondary' as const,
+                run: async () => {
+                  await setCategoryActive(cat.id, false);
+                  await refreshCatalog({ includeInactive: true });
+                  notify(`${cat.name} hidden (dishes preserved).`);
+                },
+              },
+            ]
+          : []),
+        ...(dishCount === 0
+          ? [
+              {
+                label: 'Delete category',
+                tone: 'danger' as const,
+                run: async () => {
+                  await deleteCategory(cat.id);
+                  await refreshCatalog({ includeInactive: true });
+                  notify(`${cat.name} deleted.`);
+                },
+              },
+            ]
+          : []),
+      ],
+    });
+  };
+
+  const showAdminDashboard = view === 'admin' && Boolean(adminUser);
+
+  return (
+    <>
+      {showAdminDashboard ? (
+        <AdminPage
+          menu={menu}
+          categories={categories}
+          pendingToggleIds={pendingToggleIds}
+          pendingCategoryIds={pendingCategoryIds}
+          onBack={() => navigateTo('customer')}
+          onSignOut={handleAdminLogout}
+          onAddDish={() => setEditingDish(null)}
+          onEditDish={setEditingDish}
+          onToggleAvailability={handleToggleAvailability}
+          onRemoveDish={handleRemoveDish}
+          onAddCategory={() => setEditingCategory(null)}
+          onEditCategory={setEditingCategory}
+          onToggleCategoryActive={handleToggleCategoryActive}
+          onDeleteCategory={handleDeleteCategory}
+        />
+      ) : (
+        <MenuPage
+          menu={menu}
+          categories={categories}
+          loading={loading}
+          error={loadError}
+          onRetry={() => void refreshCatalog({ showLoading: true, includeInactive: false })}
+          onManage={openAdmin}
+        />
+      )}
+
+      {showAdminDashboard && editingDish !== undefined && (
+        <MenuItemDialog
+          item={editingDish}
+          categories={categories}
+          defaultOrder={menu.length}
+          onClose={() => setEditingDish(undefined)}
+          onSave={handleSaveDish}
+        />
+      )}
+
+      {showAdminDashboard && editingCategory !== undefined && (
+        <CategoryDialog
+          category={editingCategory}
+          categories={categories}
+          defaultOrder={categories.length}
+          onClose={() => setEditingCategory(undefined)}
+          onSave={handleSaveCategory}
+        />
+      )}
+
+      {showAdminDashboard && confirmState && (
+        <ConfirmDialog
+          title={confirmState.title}
+          description={confirmState.description}
+          actions={confirmState.actions}
+          onClose={() => setConfirmState(null)}
+        />
+      )}
+
+      {loginOpen && <AdminLoginDialog onClose={handleCloseLogin} onLogin={handleAdminLogin} />}
+      <Toast message={toast} error={toastError} />
+    </>
+  );
 }

@@ -299,7 +299,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
   padding:10px;
   border:2px solid var(--brand-yellow);
   border-radius:999px;
-  background:linear-gradient(130deg,var(--brand-navy),#17478c);
+  background:linear-gradient(130deg,#171715,#2b241b);
   box-shadow:0 18px 48px #0b2f7030;
 }
 .site-header .brand-customer .brand-mark{

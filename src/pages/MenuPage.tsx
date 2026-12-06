@@ -213,7 +213,7 @@ export function MenuPage({ menu, categories, loading, error, onRetry, onManage }
                         </span>
                         {!item.available && (
                           <span className="sold-out-badge" aria-label="Sold out">
-                            SOLD OUT
+                            — Sold Out —
                           </span>
                         )}
                       </div>

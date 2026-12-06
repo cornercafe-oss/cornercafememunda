@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react';
-import { LockKeyhole, Mail, X } from 'lucide-react';
+import { Eye, EyeOff, LockKeyhole, Mail, X } from 'lucide-react';
 
 type Props = {
   onClose: () => void;
@@ -9,6 +9,7 @@ type Props = {
 export function AdminLoginDialog({ onClose, onLogin }: Props) {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
 
@@ -77,13 +78,23 @@ export function AdminLoginDialog({ onClose, onLogin }: Props) {
             <span className="login-input">
               <LockKeyhole size={16} />
               <input
-                type="password"
+                type={showPassword ? 'text' : 'password'}
                 autoComplete="current-password"
                 required
                 value={password}
                 onChange={(event) => setPassword(event.target.value)}
                 disabled={busy}
               />
+              <button
+                type="button"
+                className="password-toggle"
+                onClick={() => setShowPassword((prev) => !prev)}
+                aria-label={showPassword ? 'Hide password' : 'Show password'}
+                aria-pressed={showPassword}
+                disabled={busy}
+              >
+                {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
+              </button>
             </span>
           </label>
           {error && <p className="category-error" role="alert">{error}</p>}

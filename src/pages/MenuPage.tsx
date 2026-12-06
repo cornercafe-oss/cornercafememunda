@@ -1,4 +1,12 @@
-import { useEffect, useMemo, useState } from 'react';
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type KeyboardEvent,
+  type PointerEvent,
+} from 'react';
 import {
   AlertCircle,
   ArrowRight,
@@ -45,10 +53,19 @@ export function MenuPage({
   onOpenPayment,
 }: Props) {
   const [heroSlide, setHeroSlide] = useState(0);
+  const [heroInteractionTick, setHeroInteractionTick] = useState(0);
+  const [heroInteracting, setHeroInteracting] = useState(false);
   const [selectedCategory, setSelectedCategory] = useState('All dishes');
   const [query, setQuery] = useState('');
   const [fallbackDirectImages, setFallbackDirectImages] = useState<Record<string, boolean>>({});
   const [brokenImages, setBrokenImages] = useState<Record<string, boolean>>({});
+  const heroTrackRef = useRef<HTMLDivElement | null>(null);
+  const dragStateRef = useRef<{
+    active: boolean;
+    pointerId: number | null;
+    startX: number;
+    startScrollLeft: number;
+  }>({ active: false, pointerId: null, startX: 0, startScrollLeft: 0 });
 
   const activeHeroSlides = useMemo(() => {
     const active = heroSlides.filter((slide) => slide.isActive && slide.imageUrl);
@@ -67,16 +84,106 @@ export function MenuPage({
   }, [heroSlides, fallbackDirectImages]);
 
   const activeSlideIndex = heroSlide % activeHeroSlides.length;
+  const activeSlideRef = useRef(activeSlideIndex);
+  activeSlideRef.current = activeSlideIndex;
+
+  const scrollToHeroSlide = useCallback(
+    (index: number, fromUser = false) => {
+      const count = activeHeroSlides.length;
+      if (count === 0) return;
+      const targetIndex = ((index % count) + count) % count;
+      setHeroSlide(targetIndex);
+      if (fromUser) {
+        setHeroInteractionTick((tick) => tick + 1);
+      }
+      const track = heroTrackRef.current;
+      if (!track) return;
+      track.scrollTo({
+        left: targetIndex * track.clientWidth,
+        behavior: 'smooth',
+      });
+    },
+    [activeHeroSlides.length],
+  );
 
   useEffect(() => {
-    if (activeHeroSlides.length <= 1) return;
+    if (activeHeroSlides.length <= 1 || heroInteracting) return;
     const timer = window.setInterval(() => {
       if (!document.hidden) {
-        setHeroSlide((current) => (current + 1) % activeHeroSlides.length);
+        scrollToHeroSlide((activeSlideRef.current + 1) % activeHeroSlides.length);
       }
     }, 3000);
     return () => window.clearInterval(timer);
-  }, [activeHeroSlides.length, activeSlideIndex]);
+  }, [activeHeroSlides.length, heroInteracting, heroInteractionTick, scrollToHeroSlide]);
+
+  const handleCarouselScroll = () => {
+    const track = heroTrackRef.current;
+    if (!track || track.clientWidth <= 0) return;
+    const nearest = Math.round(track.scrollLeft / track.clientWidth);
+    const clamped = Math.max(0, Math.min(activeHeroSlides.length - 1, nearest));
+    if (clamped !== activeSlideRef.current) {
+      setHeroSlide(clamped);
+    }
+  };
+
+  const handleCarouselPointerDown = (event: PointerEvent<HTMLDivElement>) => {
+    if (event.pointerType !== 'mouse' || event.button !== 0 || activeHeroSlides.length <= 1) return;
+    const track = heroTrackRef.current;
+    if (!track) return;
+    dragStateRef.current = {
+      active: true,
+      pointerId: event.pointerId,
+      startX: event.clientX,
+      startScrollLeft: track.scrollLeft,
+    };
+    track.setPointerCapture(event.pointerId);
+    track.classList.add('is-dragging');
+    setHeroInteracting(true);
+  };
+
+  const handleCarouselPointerMove = (event: PointerEvent<HTMLDivElement>) => {
+    const drag = dragStateRef.current;
+    if (!drag.active) return;
+    const track = heroTrackRef.current;
+    if (!track) return;
+    track.scrollLeft = drag.startScrollLeft - (event.clientX - drag.startX);
+  };
+
+  const finishCarouselDrag = (event: PointerEvent<HTMLDivElement>) => {
+    const drag = dragStateRef.current;
+    if (!drag.active) return;
+    const track = heroTrackRef.current;
+    dragStateRef.current = { active: false, pointerId: null, startX: 0, startScrollLeft: 0 };
+    if (track) {
+      if (drag.pointerId !== null && track.hasPointerCapture(drag.pointerId)) {
+        track.releasePointerCapture(drag.pointerId);
+      }
+      track.classList.remove('is-dragging');
+      const width = track.clientWidth;
+      if (width > 0) {
+        const deltaX = event.clientX - drag.startX;
+        const threshold = Math.min(60, width * 0.14);
+        let nextIndex = Math.round(track.scrollLeft / width);
+        if (Math.abs(deltaX) > threshold && nextIndex === activeSlideRef.current) {
+          nextIndex = deltaX < 0 ? activeSlideRef.current + 1 : activeSlideRef.current - 1;
+        }
+        const clamped = Math.max(0, Math.min(activeHeroSlides.length - 1, nextIndex));
+        scrollToHeroSlide(clamped, true);
+      }
+    }
+    setHeroInteracting(false);
+  };
+
+  const handleCarouselKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
+    if (activeHeroSlides.length <= 1) return;
+    if (event.key === 'ArrowRight') {
+      event.preventDefault();
+      scrollToHeroSlide(activeSlideRef.current + 1, true);
+    } else if (event.key === 'ArrowLeft') {
+      event.preventDefault();
+      scrollToHeroSlide(activeSlideRef.current - 1, true);
+    }
+  };
 
   const activeItems = useMemo(() => menu.filter((item) => item.isActive), [menu]);
 
@@ -166,25 +273,51 @@ export function MenuPage({
           <div className="hero-visual">
             <div
               className="hero-carousel"
+              role="region"
               aria-roledescription="carousel"
               aria-label="Corner Cafe highlights"
+              tabIndex={activeHeroSlides.length > 1 ? 0 : undefined}
+              onKeyDown={handleCarouselKeyDown}
+              onMouseEnter={() => setHeroInteracting(true)}
+              onMouseLeave={() => {
+                if (!dragStateRef.current.active) setHeroInteracting(false);
+              }}
             >
-              {activeHeroSlides.map((slide, index) => (
-                <img
-                  key={slide.id}
-                  className={`hero-storefront-photo hero-carousel-slide${activeSlideIndex === index ? ' is-active' : ''}`}
-                  src={slide.src}
-                  alt={slide.alt}
-                  decoding="async"
-                  fetchPriority={index === 0 ? 'high' : 'low'}
-                  aria-hidden={activeSlideIndex !== index}
-                  onError={() => {
-                    if ('isProxy' in slide && slide.isProxy) {
-                      setFallbackDirectImages((prev) => ({ ...prev, [`hero:${slide.id}`]: true }));
-                    }
-                  }}
-                />
-              ))}
+              <div
+                ref={heroTrackRef}
+                className="hero-carousel-track"
+                onScroll={handleCarouselScroll}
+                onTouchStart={() => setHeroInteracting(true)}
+                onTouchEnd={() => {
+                  setHeroInteractionTick((tick) => tick + 1);
+                  setHeroInteracting(false);
+                }}
+                onTouchCancel={() => setHeroInteracting(false)}
+                onPointerDown={handleCarouselPointerDown}
+                onPointerMove={handleCarouselPointerMove}
+                onPointerUp={finishCarouselDrag}
+                onPointerCancel={finishCarouselDrag}
+              >
+                {activeHeroSlides.map((slide, index) => (
+                  <img
+                    key={slide.id}
+                    className={`hero-storefront-photo hero-carousel-slide${activeSlideIndex === index ? ' is-active' : ''}`}
+                    src={slide.src}
+                    alt={slide.alt}
+                    draggable={false}
+                    decoding="async"
+                    fetchPriority={index === 0 ? 'high' : 'low'}
+                    onError={() => {
+                      if ('isProxy' in slide && slide.isProxy) {
+                        setFallbackDirectImages((prev) => ({
+                          ...prev,
+                          [`hero:${slide.id}`]: true,
+                        }));
+                      }
+                    }}
+                  />
+                ))}
+              </div>
               {activeHeroSlides.length > 1 && (
                 <div
                   className="hero-carousel-dots"
@@ -199,7 +332,7 @@ export function MenuPage({
                       aria-selected={activeSlideIndex === index}
                       aria-label={`Show photo ${index + 1} of ${activeHeroSlides.length}`}
                       className={`hero-carousel-dot${activeSlideIndex === index ? ' is-active' : ''}`}
-                      onClick={() => setHeroSlide(index)}
+                      onClick={() => scrollToHeroSlide(index, true)}
                     />
                   ))}
                 </div>

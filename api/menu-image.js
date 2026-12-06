@@ -2,7 +2,7 @@ export const config = {
   runtime: 'edge',
 };
 
-const VALID_KEY_PATTERN = /^(?:items|hero)\/[a-z0-9._-]+\.(?:webp|png|jpe?g)$/i;
+const VALID_KEY_PATTERN = /^(?:items|hero|story)\/[a-z0-9._-]+\.(?:webp|png|jpe?g)$/i;
 const ALLOWED_IMAGE_TYPES = new Set(['image/webp', 'image/png', 'image/jpeg']);
 
 export default async function handler(request) {

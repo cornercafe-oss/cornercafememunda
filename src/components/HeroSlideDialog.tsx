@@ -2,16 +2,19 @@ import { useEffect, useState, type ChangeEvent, type FormEvent } from 'react';
 import { ImagePlus, Upload, X } from 'lucide-react';
 import { toSafeAdminError, toSafeHttpsImageUrl } from '../lib/security';
 import { validateMenuImageContent } from '../services/storageService';
-import type { HeroSlide, HeroSlideDraft } from '../types';
+import type { HeroSlide, HeroSlideDraft, SlidePlacement } from '../types';
 
 type Props = {
   slide: HeroSlide | null;
+  placement: SlidePlacement;
   defaultOrder: number;
   onClose: () => void;
   onSave: (draft: HeroSlideDraft) => Promise<void>;
 };
 
-export function HeroSlideDialog({ slide, defaultOrder, onClose, onSave }: Props) {
+export function HeroSlideDialog({ slide, placement, defaultOrder, onClose, onSave }: Props) {
+  const effectivePlacement = slide?.placement ?? placement;
+  const isStory = effectivePlacement === 'story';
   const [title, setTitle] = useState(slide?.title ?? '');
   const [displayOrder, setDisplayOrder] = useState(slide?.displayOrder ?? defaultOrder);
   const [isActive, setIsActive] = useState(slide?.isActive ?? true);
@@ -69,11 +72,11 @@ export function HeroSlideDialog({ slide, defaultOrder, onClose, onSave }: Props)
     event.preventDefault();
     const trimmedTitle = title.trim();
     if (!trimmedTitle) {
-      setFormError('Enter a banner title.');
+      setFormError(isStory ? 'Enter a dish or photo title.' : 'Enter a banner title.');
       return;
     }
     if (!slide && !imageFile) {
-      setFormError('Choose an image to upload for this banner.');
+      setFormError('Choose an image to upload for this slide.');
       return;
     }
 
@@ -85,11 +88,17 @@ export function HeroSlideDialog({ slide, defaultOrder, onClose, onSave }: Props)
         imageUrl: slide?.imageUrl ?? '',
         imageKey: slide?.imageKey ?? null,
         imageFile,
+        placement: effectivePlacement,
         displayOrder: Number.isFinite(displayOrder) ? displayOrder : 0,
         isActive,
       });
     } catch (reason) {
-      setFormError(toSafeAdminError(reason, 'Could not save banner.'));
+      setFormError(
+        toSafeAdminError(
+          reason,
+          isStory ? 'Could not save Story Line photo.' : 'Could not save banner.',
+        ),
+      );
     } finally {
       setBusy(false);
     }
@@ -110,15 +119,29 @@ export function HeroSlideDialog({ slide, defaultOrder, onClose, onSave }: Props)
       >
         <div className="dialog-heading">
           <div>
-            <span className="eyebrow">HERO BANNERS &amp; OFFERS</span>
-            <h2 id="hero-dialog-title">{slide ? 'Edit banner' : 'Add offer or banner'}</h2>
-            <p>Upload promotional offers or cafe photos for the homepage slideshow.</p>
+            <span className="eyebrow">
+              {isStory ? 'STORY LINE FOOD SHOWCASE' : 'HERO BANNERS & OFFERS'}
+            </span>
+            <h2 id="hero-dialog-title">
+              {isStory
+                ? slide
+                  ? 'Edit Story Line photo'
+                  : 'Add Story Line photo'
+                : slide
+                  ? 'Edit banner'
+                  : 'Add offer or banner'}
+            </h2>
+            <p>
+              {isStory
+                ? 'Add or update food photos shown in the bottom Story Line carousel.'
+                : 'Upload promotional offers or cafe photos for the homepage slideshow.'}
+            </p>
           </div>
           <button
             className="icon-button"
             type="button"
             onClick={onClose}
-            aria-label="Close banner editor"
+            aria-label={isStory ? 'Close Story Line editor' : 'Close banner editor'}
             disabled={busy}
           >
             <X size={19} />
@@ -128,7 +151,7 @@ export function HeroSlideDialog({ slide, defaultOrder, onClose, onSave }: Props)
         <form onSubmit={submit}>
           <div className="field-row">
             <label className="field-label">
-              Banner title
+              {isStory ? 'Dish or photo title' : 'Banner title'}
               <input
                 autoFocus
                 maxLength={80}
@@ -138,7 +161,7 @@ export function HeroSlideDialog({ slide, defaultOrder, onClose, onSave }: Props)
                   setTitle(event.target.value);
                   setFormError('');
                 }}
-                placeholder="e.g. Weekend Al Faham Offer"
+                placeholder={isStory ? 'e.g. Peri-Peri Al Faham' : 'e.g. Weekend Al Faham Offer'}
                 disabled={busy}
               />
             </label>
@@ -196,7 +219,7 @@ export function HeroSlideDialog({ slide, defaultOrder, onClose, onSave }: Props)
                 onChange={(event) => setIsActive(event.target.checked)}
                 disabled={busy}
               />
-              Visible on customer homepage
+              {isStory ? 'Visible in Story Line' : 'Visible on customer homepage'}
             </label>
           </div>
 
@@ -217,7 +240,9 @@ export function HeroSlideDialog({ slide, defaultOrder, onClose, onSave }: Props)
                   : 'Saving…'
                 : slide
                   ? 'Save changes'
-                  : 'Add banner'}
+                  : isStory
+                    ? 'Add photo'
+                    : 'Add banner'}
             </button>
           </div>
         </form>

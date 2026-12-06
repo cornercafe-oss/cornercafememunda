@@ -9,6 +9,7 @@ import {
   FolderPlus,
   House,
   Image as ImageIcon,
+  Images,
   LogOut,
   Plus,
   Search,
@@ -19,12 +20,13 @@ import { Brand } from '../components/Brand';
 import { formatMenuPrice } from '../lib/formatPrice';
 import { usesSizePrices } from '../lib/menuPricing';
 import { toSafeHttpsImageUrl } from '../lib/security';
-import type { HeroSlide, MenuCategory, MenuItem } from '../types';
+import type { HeroSlide, MenuCategory, MenuItem, SlidePlacement } from '../types';
 
 type Props = {
   menu: MenuItem[];
   categories: MenuCategory[];
   heroSlides: HeroSlide[];
+  storySlides: HeroSlide[];
   pendingToggleIds: Record<string, boolean>;
   pendingCategoryIds: Record<string, boolean>;
   pendingHeroIds: Record<string, boolean>;
@@ -38,7 +40,7 @@ type Props = {
   onEditCategory: (category: MenuCategory) => void;
   onToggleCategoryActive: (category: MenuCategory) => void;
   onDeleteCategory: (category: MenuCategory) => void;
-  onAddHeroSlide: () => void;
+  onAddSlide: (placement: SlidePlacement) => void;
   onEditHeroSlide: (slide: HeroSlide) => void;
   onToggleHeroActive: (slide: HeroSlide) => void;
   onDeleteHeroSlide: (slide: HeroSlide) => void;
@@ -48,6 +50,7 @@ export function AdminPage({
   menu,
   categories,
   heroSlides,
+  storySlides,
   pendingToggleIds,
   pendingCategoryIds,
   pendingHeroIds,
@@ -61,12 +64,12 @@ export function AdminPage({
   onEditCategory,
   onToggleCategoryActive,
   onDeleteCategory,
-  onAddHeroSlide,
+  onAddSlide,
   onEditHeroSlide,
   onToggleHeroActive,
   onDeleteHeroSlide,
 }: Props) {
-  const [tab, setTab] = useState<'dishes' | 'categories' | 'banners'>('dishes');
+  const [tab, setTab] = useState<'dishes' | 'categories' | 'banners' | 'story'>('dishes');
   const [query, setQuery] = useState('');
   const [categoryFilter, setCategoryFilter] = useState('ALL');
 
@@ -91,13 +94,15 @@ export function AdminPage({
     [categories, query],
   );
 
-  const visibleHeroSlides = useMemo(
+  const activeSlideCollection = tab === 'story' ? storySlides : heroSlides;
+
+  const visibleSlides = useMemo(
     () =>
-      heroSlides.filter((slide) => {
+      activeSlideCollection.filter((slide) => {
         const term = query.trim().toLocaleLowerCase();
         return !term || slide.title.toLocaleLowerCase().includes(term);
       }),
-    [heroSlides, query],
+    [activeSlideCollection, query],
   );
 
   const dishCountByCategory = useMemo(() => {
@@ -140,6 +145,14 @@ export function AdminPage({
           Hero banners
           <span className="sidebar-count">{heroSlides.length}</span>
         </button>
+        <button
+          className={`sidebar-link${tab === 'story' ? ' active' : ''}`}
+          onClick={() => setTab('story')}
+        >
+          <Images size={17} />
+          Story Line
+          <span className="sidebar-count">{storySlides.length}</span>
+        </button>
         <button className="sidebar-link" onClick={onBack}>
           <House size={17} />
           Customer preview
@@ -166,7 +179,9 @@ export function AdminPage({
                 ? 'Menu management'
                 : tab === 'categories'
                   ? 'Categories'
-                  : 'Hero banners'}
+                  : tab === 'story'
+                    ? 'Story Line'
+                    : 'Hero banners'}
             </b>
           </div>
           <div className="admin-top-actions">
@@ -193,21 +208,28 @@ export function AdminPage({
                   ? 'Menu management'
                   : tab === 'categories'
                     ? 'Category management'
-                    : 'Hero banners & offers'}
+                    : tab === 'story'
+                      ? 'Story Line showcase'
+                      : 'Hero banners & offers'}
               </h1>
               <p>
                 {tab === 'dishes'
                   ? 'Keep your dishes, photos, prices, and stock up to date.'
                   : tab === 'categories'
                     ? 'Organize menu categories, display order, and visibility.'
-                    : 'Add offer posters or cafe photos to the 3-second homepage slideshow.'}
+                    : tab === 'story'
+                      ? 'Manage food photos shown in the bottom Story Line carousel.'
+                      : 'Add offer posters or cafe photos to the 3-second homepage slideshow.'}
               </p>
             </div>
             <div className="admin-title-actions">
-              {tab === 'banners' ? (
-                <button className="button-primary add-dish-button" onClick={onAddHeroSlide}>
+              {tab === 'banners' || tab === 'story' ? (
+                <button
+                  className="button-primary add-dish-button"
+                  onClick={() => onAddSlide(tab === 'story' ? 'story' : 'hero')}
+                >
                   <Plus size={17} />
-                  Add banner
+                  {tab === 'story' ? 'Add food photo' : 'Add banner'}
                 </button>
               ) : (
                 <>
@@ -256,6 +278,15 @@ export function AdminPage({
               onClick={() => setTab('banners')}
             >
               Banners ({heroSlides.length})
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={tab === 'story'}
+              className={`category-pill${tab === 'story' ? ' active' : ''}`}
+              onClick={() => setTab('story')}
+            >
+              Story Line ({storySlides.length})
             </button>
           </div>
 
@@ -571,8 +602,12 @@ export function AdminPage({
             <section className="menu-manager">
               <div className="manager-heading">
                 <div>
-                  <h2>Hero slideshow banners</h2>
-                  <p>Add offer posters or photos; hide or delete them anytime an offer ends.</p>
+                  <h2>{tab === 'story' ? 'Story Line food slides' : 'Hero slideshow banners'}</h2>
+                  <p>
+                    {tab === 'story'
+                      ? 'Add, reorder, hide, or remove food item photos shown below the menu.'
+                      : 'Add offer posters or photos; hide or delete them anytime an offer ends.'}
+                  </p>
                 </div>
                 <span className="manager-updated">
                   <span />
@@ -586,12 +621,19 @@ export function AdminPage({
                   <input
                     value={query}
                     onChange={(e) => setQuery(e.target.value)}
-                    placeholder="Search banners"
-                    aria-label="Search banners"
+                    placeholder={tab === 'story' ? 'Search Story Line photos' : 'Search banners'}
+                    aria-label={tab === 'story' ? 'Search Story Line photos' : 'Search banners'}
                   />
                 </label>
                 <span className="results-count">
-                  {visibleHeroSlides.length} {visibleHeroSlides.length === 1 ? 'banner' : 'banners'}
+                  {visibleSlides.length}{' '}
+                  {tab === 'story'
+                    ? visibleSlides.length === 1
+                      ? 'photo'
+                      : 'photos'
+                    : visibleSlides.length === 1
+                      ? 'banner'
+                      : 'banners'}
                 </span>
               </div>
 
@@ -599,7 +641,7 @@ export function AdminPage({
                 <table className="menu-table">
                   <thead>
                     <tr>
-                      <th scope="col">BANNER</th>
+                      <th scope="col">{tab === 'story' ? 'FOOD PHOTO' : 'BANNER'}</th>
                       <th scope="col">ORDER</th>
                       <th scope="col">DISPLAY</th>
                       <th scope="col">STATUS</th>
@@ -607,7 +649,7 @@ export function AdminPage({
                     </tr>
                   </thead>
                   <tbody>
-                    {visibleHeroSlides.map((slide) => {
+                    {visibleSlides.map((slide) => {
                       const busy = Boolean(pendingHeroIds[slide.id]);
                       const safeUrl = toSafeHttpsImageUrl(slide.imageUrl);
                       return (
@@ -626,7 +668,11 @@ export function AdminPage({
                                   {slide.title}
                                   {!slide.isActive && <span className="inactive-tag">Hidden</span>}
                                 </strong>
-                                <span>Homepage hero slideshow</span>
+                                <span>
+                                  {tab === 'story'
+                                    ? 'Story Line food showcase'
+                                    : 'Homepage hero slideshow'}
+                                </span>
                               </div>
                             </div>
                           </td>
@@ -676,17 +722,23 @@ export function AdminPage({
                 </table>
               </div>
 
-              {!visibleHeroSlides.length && (
+              {!visibleSlides.length && (
                 <div className="admin-empty">
                   <span>
                     <ImageIcon size={20} />
                   </span>
-                  <h3>No banners found</h3>
-                  <p>Add an offer image or cafe photo to display in the homepage slideshow.</p>
+                  <h3>{tab === 'story' ? 'No Story Line photos found' : 'No banners found'}</h3>
+                  <p>
+                    {tab === 'story'
+                      ? 'Add food item photos to showcase in the Story Line carousel.'
+                      : 'Add an offer image or cafe photo to display in the homepage slideshow.'}
+                  </p>
                   {query ? (
                     <button onClick={() => setQuery('')}>Clear search</button>
                   ) : (
-                    <button onClick={onAddHeroSlide}>Add banner</button>
+                    <button onClick={() => onAddSlide(tab === 'story' ? 'story' : 'hero')}>
+                      {tab === 'story' ? 'Add food photo' : 'Add banner'}
+                    </button>
                   )}
                 </div>
               )}

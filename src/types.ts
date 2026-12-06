@@ -48,11 +48,14 @@ export type MenuItemDraft = {
   displayOrder: number;
 };
 
+export type SlidePlacement = 'hero' | 'story';
+
 export type HeroSlide = {
   id: string;
   title: string;
   imageUrl: string;
   imageKey: string | null;
+  placement: SlidePlacement;
   displayOrder: number;
   isActive: boolean;
 };
@@ -62,6 +65,7 @@ export type HeroSlideDraft = {
   imageUrl: string;
   imageKey: string | null;
   imageFile?: File | null;
+  placement: SlidePlacement;
   displayOrder: number;
   isActive: boolean;
 };

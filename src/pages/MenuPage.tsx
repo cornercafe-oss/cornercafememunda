@@ -23,6 +23,7 @@ type Props = {
   menu: MenuItem[];
   categories: MenuCategory[];
   heroSlides: HeroSlide[];
+  storySlides: HeroSlide[];
   loading: boolean;
   error: string | null;
   onRetry: () => void;
@@ -36,12 +37,11 @@ const FALLBACK_HERO_SLIDE: HeroCarouselSlide = {
   alt: 'Corner Cafe storefront illuminated at night',
 };
 
-const DRINK_CATEGORY_PATTERN = /^(juices?|hot\s*drinks?|drinks?|beverages?)$/i;
-
 export function MenuPage({
   menu,
   categories,
   heroSlides,
+  storySlides,
   loading,
   error,
   onRetry,
@@ -73,21 +73,18 @@ export function MenuPage({
   const activeItems = useMemo(() => menu.filter((item) => item.isActive), [menu]);
 
   const storyLineSlides = useMemo<HeroCarouselSlide[]>(() => {
-    const withPhotos = activeItems.filter((item) => item.imageUrl && !brokenImages[item.id]);
-    const foodOnly = withPhotos.filter(
-      (item) => !DRINK_CATEGORY_PATTERN.test(item.category.trim()),
-    );
-    const source = foodOnly.length > 0 ? foodOnly : withPhotos;
-    return source.map((item) => {
-      const useDirect = Boolean(fallbackDirectImages[item.id]);
-      return {
-        id: item.id,
-        src: resolveOptimizedMenuImageUrl(item.imageUrl, item.imageKey, useDirect),
-        alt: item.name,
-        isProxy: !useDirect,
-      };
-    });
-  }, [activeItems, brokenImages, fallbackDirectImages]);
+    return storySlides
+      .filter((slide) => slide.isActive && slide.imageUrl && !brokenImages[`story:${slide.id}`])
+      .map((slide) => {
+        const useDirect = Boolean(fallbackDirectImages[`story:${slide.id}`]);
+        return {
+          id: slide.id,
+          src: resolveOptimizedMenuImageUrl(slide.imageUrl, slide.imageKey, useDirect),
+          alt: slide.title,
+          isProxy: !useDirect,
+        };
+      });
+  }, [storySlides, brokenImages, fallbackDirectImages]);
 
   const handleHeroSlideError = useCallback((slide: HeroCarouselSlide) => {
     if (slide.isProxy) {
@@ -102,12 +99,12 @@ export function MenuPage({
     if (slide.isProxy) {
       setFallbackDirectImages((prev) => ({
         ...prev,
-        [slide.id]: true,
+        [`story:${slide.id}`]: true,
       }));
     } else {
       setBrokenImages((prev) => ({
         ...prev,
-        [slide.id]: true,
+        [`story:${slide.id}`]: true,
       }));
     }
   }, []);

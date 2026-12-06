@@ -122,7 +122,7 @@ export async function validateMenuImageContent(file: File): Promise<DetectedForm
 
 export async function uploadMenuImage(
   file: File,
-  folder: 'items' | 'hero' = 'items',
+  folder: 'items' | 'hero' | 'story' = 'items',
 ): Promise<{ url: string; key: string }> {
   const detected = await validateMenuImageContent(file);
 

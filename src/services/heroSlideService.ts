@@ -4,7 +4,7 @@ import type { HeroSlide, HeroSlideDraft } from '../types';
 import type { DatabaseHeroSlide } from '../types/database.types';
 import { deleteMenuImage, uploadMenuImage } from './storageService';
 
-const HERO_SLIDE_COLUMNS = 'id, title, image_url, image_key, display_order, is_active';
+const HERO_SLIDE_COLUMNS = 'id, title, image_url, image_key, placement, display_order, is_active';
 
 function normalizeDisplayOrder(value: number): number {
   if (!Number.isFinite(value)) return 0;
@@ -14,7 +14,7 @@ function normalizeDisplayOrder(value: number): number {
 function toHeroSlide(
   row: Pick<
     DatabaseHeroSlide,
-    'id' | 'title' | 'image_url' | 'image_key' | 'display_order' | 'is_active'
+    'id' | 'title' | 'image_url' | 'image_key' | 'placement' | 'display_order' | 'is_active'
   >,
 ): HeroSlide {
   return {
@@ -22,6 +22,7 @@ function toHeroSlide(
     title: row.title,
     imageUrl: toSafeHttpsImageUrl(row.image_url),
     imageKey: row.image_key,
+    placement: row.placement === 'story' ? 'story' : 'hero',
     displayOrder: row.display_order,
     isActive: row.is_active,
   };
@@ -39,7 +40,7 @@ export async function fetchHeroSlides(
     .select(HERO_SLIDE_COLUMNS)
     .order('display_order', { ascending: true })
     .order('created_at', { ascending: true })
-    .limit(50);
+    .limit(200);
 
   if (!options.includeInactive) {
     query = query.eq('is_active', true);
@@ -58,7 +59,8 @@ export async function createHeroSlide(draft: HeroSlideDraft): Promise<HeroSlide>
   if (title.length > 80) throw new Error('Banner title must be 80 characters or fewer.');
   if (!draft.imageFile) throw new Error('Choose a banner image to upload.');
 
-  const uploaded = await uploadMenuImage(draft.imageFile, 'hero');
+  const placement = draft.placement === 'story' ? 'story' : 'hero';
+  const uploaded = await uploadMenuImage(draft.imageFile, placement);
 
   const { data, error } = await insforge.database
     .from('hero_slides')
@@ -67,6 +69,7 @@ export async function createHeroSlide(draft: HeroSlideDraft): Promise<HeroSlide>
         title,
         image_url: uploaded.url,
         image_key: uploaded.key,
+        placement,
         display_order: normalizeDisplayOrder(draft.displayOrder),
         is_active: draft.isActive,
       },
@@ -92,7 +95,7 @@ export async function updateHeroSlide(
 
   let uploaded: { url: string; key: string } | null = null;
   if (draft.imageFile) {
-    uploaded = await uploadMenuImage(draft.imageFile, 'hero');
+    uploaded = await uploadMenuImage(draft.imageFile, existing.placement);
   }
 
   const nextImageUrl = uploaded?.url ?? toSafeHttpsImageUrl(draft.imageUrl);
@@ -144,7 +147,7 @@ export async function deleteHeroSlide(slide: HeroSlide): Promise<void> {
   const { error } = await insforge.database.from('hero_slides').delete().eq('id', slide.id);
   if (error) throw new Error(error.message);
 
-  if (slide.imageKey) {
+  if (slide.imageKey && /^(?:hero|story)\//.test(slide.imageKey)) {
     await deleteMenuImage(slide.imageKey).catch(() => {});
   }
 }

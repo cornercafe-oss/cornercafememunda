@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { AdminPage } from './pages/AdminPage';
 import { MenuPage } from './pages/MenuPage';
 import { AdminLoginDialog } from './components/AdminLoginDialog';
@@ -44,6 +44,7 @@ import type {
   MenuCategory,
   MenuItem,
   MenuItemDraft,
+  SlidePlacement,
 } from './types';
 
 function isAdminPath(): boolean {
@@ -69,7 +70,9 @@ export default function App() {
   const [editingCategory, setEditingCategory] = useState<MenuCategory | null | undefined>(
     undefined,
   );
-  const [editingHeroSlide, setEditingHeroSlide] = useState<HeroSlide | null | undefined>(undefined);
+  const [editingHeroSlide, setEditingHeroSlide] = useState<
+    { slide: HeroSlide | null; placement: SlidePlacement } | undefined
+  >(undefined);
   const [confirmState, setConfirmState] = useState<{
     title: string;
     description: string;
@@ -273,8 +276,8 @@ export default function App() {
     popModalHistory('category');
   };
 
-  const openHeroDialog = (slide: HeroSlide | null) => {
-    setEditingHeroSlide(slide);
+  const openHeroDialog = (slide: HeroSlide | null, placement: SlidePlacement = 'hero') => {
+    setEditingHeroSlide({ slide, placement: slide?.placement ?? placement });
     pushModalHistory('hero');
   };
 
@@ -466,12 +469,16 @@ export default function App() {
   };
 
   const handleSaveHeroSlide = async (draft: HeroSlideDraft) => {
-    if (editingHeroSlide) {
-      await updateHeroSlide(editingHeroSlide, draft);
-      notify('Banner updated.');
+    const existing = editingHeroSlide?.slide ?? null;
+    const isStory = (existing?.placement ?? draft.placement) === 'story';
+    if (existing) {
+      await updateHeroSlide(existing, draft);
+      notify(isStory ? 'Story Line photo updated.' : 'Banner updated.');
     } else {
       await createHeroSlide(draft);
-      notify('Offer banner added to homepage slideshow.');
+      notify(
+        isStory ? 'Food photo added to Story Line.' : 'Offer banner added to homepage slideshow.',
+      );
     }
     closeHeroDialog();
     await refreshCatalog({ includeInactive: true });
@@ -480,13 +487,14 @@ export default function App() {
   const handleToggleHeroActive = async (slide: HeroSlide) => {
     if (pendingHeroIds[slide.id]) return;
     setPendingHeroIds((prev) => ({ ...prev, [slide.id]: true }));
+    const targetName = slide.placement === 'story' ? 'Story Line' : 'the homepage';
     try {
       await setHeroSlideActive(slide.id, !slide.isActive);
       await refreshCatalog({ includeInactive: true });
       notify(
         !slide.isActive
-          ? `${slide.title} is now visible on the homepage.`
-          : `${slide.title} hidden from the homepage.`,
+          ? `${slide.title} is now visible in ${targetName}.`
+          : `${slide.title} hidden from ${targetName}.`,
       );
     } catch (reason) {
       if (isAuthExpiredError(reason)) {
@@ -494,7 +502,7 @@ export default function App() {
         setLoginOpen(true);
         pushModalHistory('login');
       }
-      notify(toSafeAdminError(reason, 'Could not update banner.'), true);
+      notify(toSafeAdminError(reason, 'Could not update slide.'), true);
     } finally {
       setPendingHeroIds((prev) => {
         const next = { ...prev };
@@ -505,20 +513,26 @@ export default function App() {
   };
 
   const handleDeleteHeroSlide = (slide: HeroSlide) => {
+    const isStory = slide.placement === 'story';
     setConfirmState({
       title: `Remove "${slide.title}"?`,
-      description:
-        'You can hide this banner temporarily and bring it back later, or permanently delete it and its uploaded photo.',
+      description: isStory
+        ? 'You can hide this food photo from Story Line temporarily, or permanently delete it.'
+        : 'You can hide this banner temporarily and bring it back later, or permanently delete it and its uploaded photo.',
       actions: [
         ...(slide.isActive
           ? [
               {
-                label: 'Hide banner',
+                label: isStory ? 'Hide photo' : 'Hide banner',
                 tone: 'secondary' as const,
                 run: async () => {
                   await setHeroSlideActive(slide.id, false);
                   await refreshCatalog({ includeInactive: true });
-                  notify(`${slide.title} hidden from homepage.`);
+                  notify(
+                    isStory
+                      ? `${slide.title} hidden from Story Line.`
+                      : `${slide.title} hidden from homepage.`,
+                  );
                 },
               },
             ]
@@ -537,6 +551,15 @@ export default function App() {
     pushModalHistory('confirm');
   };
 
+  const bannerSlides = useMemo(
+    () => heroSlides.filter((slide) => slide.placement === 'hero'),
+    [heroSlides],
+  );
+  const storySlides = useMemo(
+    () => heroSlides.filter((slide) => slide.placement === 'story'),
+    [heroSlides],
+  );
+
   const showAdminDashboard = view === 'admin' && Boolean(adminUser);
 
   return (
@@ -545,7 +568,8 @@ export default function App() {
         <AdminPage
           menu={menu}
           categories={categories}
-          heroSlides={heroSlides}
+          heroSlides={bannerSlides}
+          storySlides={storySlides}
           pendingToggleIds={pendingToggleIds}
           pendingCategoryIds={pendingCategoryIds}
           pendingHeroIds={pendingHeroIds}
@@ -559,8 +583,8 @@ export default function App() {
           onEditCategory={openCategoryDialog}
           onToggleCategoryActive={handleToggleCategoryActive}
           onDeleteCategory={handleDeleteCategory}
-          onAddHeroSlide={() => openHeroDialog(null)}
-          onEditHeroSlide={openHeroDialog}
+          onAddSlide={(placement) => openHeroDialog(null, placement)}
+          onEditHeroSlide={(slide) => openHeroDialog(slide, slide.placement)}
           onToggleHeroActive={handleToggleHeroActive}
           onDeleteHeroSlide={handleDeleteHeroSlide}
         />
@@ -568,7 +592,8 @@ export default function App() {
         <MenuPage
           menu={menu}
           categories={categories}
-          heroSlides={heroSlides}
+          heroSlides={bannerSlides}
+          storySlides={storySlides}
           loading={loading}
           error={loadError}
           onRetry={() => void refreshCatalog({ showLoading: true, includeInactive: false })}
@@ -599,8 +624,11 @@ export default function App() {
 
       {showAdminDashboard && editingHeroSlide !== undefined && (
         <HeroSlideDialog
-          slide={editingHeroSlide}
-          defaultOrder={heroSlides.length}
+          slide={editingHeroSlide.slide}
+          placement={editingHeroSlide.placement}
+          defaultOrder={
+            editingHeroSlide.placement === 'story' ? storySlides.length : bannerSlides.length
+          }
           onClose={closeHeroDialog}
           onSave={handleSaveHeroSlide}
         />

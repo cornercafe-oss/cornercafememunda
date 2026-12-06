@@ -43,6 +43,7 @@ export type DatabaseHeroSlide = {
   title: string;
   image_url: string;
   image_key: string | null;
+  placement: 'hero' | 'story';
   display_order: number;
   is_active: boolean;
   created_at: string;

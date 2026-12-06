@@ -15,7 +15,7 @@ import {
 import { Brand } from '../components/Brand';
 import { formatMenuPrice } from '../lib/formatPrice';
 import { usesSizePrices } from '../lib/menuPricing';
-import { toSafeHttpsImageUrl } from '../lib/security';
+import { resolveOptimizedMenuImageUrl } from '../lib/security';
 import type { MenuCategory, MenuItem } from '../types';
 
 type Props = {
@@ -30,6 +30,7 @@ type Props = {
 export function MenuPage({ menu, categories, loading, error, onRetry, onManage }: Props) {
   const [selectedCategory, setSelectedCategory] = useState('All dishes');
   const [query, setQuery] = useState('');
+  const [fallbackDirectImages, setFallbackDirectImages] = useState<Record<string, boolean>>({});
   const [brokenImages, setBrokenImages] = useState<Record<string, boolean>>({});
 
   const activeItems = useMemo(() => menu.filter((item) => item.isActive), [menu]);
@@ -190,8 +191,9 @@ export function MenuPage({ menu, categories, loading, error, onRetry, onManage }
               </div>
             ) : visible.length ? (
               <div className="menu-grid">
-                {visible.map((item) => {
-                  const safeImageUrl = toSafeHttpsImageUrl(item.imageUrl);
+                {visible.map((item, index) => {
+                  const useDirectFallback = Boolean(fallbackDirectImages[item.id]);
+                  const safeImageUrl = resolveOptimizedMenuImageUrl(item.imageUrl, item.imageKey, useDirectFallback);
                   const hasValidImage = Boolean(safeImageUrl) && !brokenImages[item.id];
                   return (
                     <article className={`dish-card${!item.available ? ' is-sold-out' : ''}`} key={item.id}>
@@ -201,8 +203,16 @@ export function MenuPage({ menu, categories, loading, error, onRetry, onManage }
                             className="dish-photo-main"
                             src={safeImageUrl}
                             alt={item.name}
-                            loading="lazy"
-                            onError={() => setBrokenImages((prev) => ({ ...prev, [item.id]: true }))}
+                            loading={index < 6 ? 'eager' : 'lazy'}
+                            decoding="async"
+                            fetchPriority={index < 6 ? 'high' : 'auto'}
+                            onError={() => {
+                              if (!useDirectFallback && safeImageUrl.startsWith('/api/menu-image')) {
+                                setFallbackDirectImages((prev) => ({ ...prev, [item.id]: true }));
+                              } else {
+                                setBrokenImages((prev) => ({ ...prev, [item.id]: true }));
+                              }
+                            }}
                           />
                         ) : (
                           <div className="dish-photo-placeholder" aria-hidden="true">

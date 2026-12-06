@@ -1,0 +1,53 @@
+export const config = {
+  runtime: 'edge',
+};
+
+const VALID_KEY_PATTERN = /^items\/[a-z0-9._-]+\.(?:webp|png|jpe?g)$/i;
+const ALLOWED_IMAGE_TYPES = new Set(['image/webp', 'image/png', 'image/jpeg']);
+
+export default async function handler(request) {
+  if (request.method !== 'GET' && request.method !== 'HEAD') {
+    return new Response('Method not allowed', { status: 405 });
+  }
+
+  const requestUrl = new URL(request.url);
+  const key = requestUrl.searchParams.get('key')?.trim() ?? '';
+  if (!key || key.includes('..') || !VALID_KEY_PATTERN.test(key)) {
+    return new Response('Invalid image key', { status: 400 });
+  }
+
+  const baseUrl = (process.env.VITE_INSFORGE_URL || 'https://i5me9tks.us-east.insforge.app').replace(/\/+$/, '');
+  const upstreamUrl = `${baseUrl}/api/storage/buckets/menu-images/objects/${encodeURIComponent(key)}`;
+
+  try {
+    const upstream = await fetch(upstreamUrl, {
+      method: request.method,
+      redirect: 'follow',
+    });
+
+    if (!upstream.ok) {
+      return new Response('Image not found', { status: upstream.status === 404 ? 404 : 502 });
+    }
+
+    const contentType = upstream.headers.get('content-type')?.split(';')[0].trim().toLowerCase() ?? '';
+    if (!ALLOWED_IMAGE_TYPES.has(contentType)) {
+      return new Response('Unsupported image format', { status: 415 });
+    }
+
+    const headers = new Headers();
+    headers.set('Content-Type', contentType);
+    headers.set('Cache-Control', 'public, max-age=86400, s-maxage=31536000, stale-while-revalidate=86400');
+    headers.set('Vercel-CDN-Cache-Control', 'public, s-maxage=31536000, stale-while-revalidate=86400');
+    headers.set('X-Content-Type-Options', 'nosniff');
+
+    const contentLength = upstream.headers.get('content-length');
+    if (contentLength) headers.set('Content-Length', contentLength);
+
+    return new Response(request.method === 'HEAD' ? null : upstream.body, {
+      status: 200,
+      headers,
+    });
+  } catch {
+    return new Response('Upstream image fetch failed', { status: 502 });
+  }
+}

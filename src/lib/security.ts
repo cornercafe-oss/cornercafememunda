@@ -1,3 +1,5 @@
+const SAFE_STORAGE_KEY_PATTERN = /^items\/[a-z0-9._-]+\.(?:webp|png|jpe?g)$/i;
+
 export function toSafeHttpsImageUrl(raw: string | null | undefined): string {
   const trimmed = raw?.trim() ?? '';
   if (!trimmed) return '';
@@ -7,6 +9,26 @@ export function toSafeHttpsImageUrl(raw: string | null | undefined): string {
   } catch {
     return '';
   }
+}
+
+export function resolveOptimizedMenuImageUrl(
+  rawUrl: string | null | undefined,
+  imageKey: string | null | undefined,
+  preferDirect = false,
+): string {
+  const safeUrl = toSafeHttpsImageUrl(rawUrl);
+  if (!safeUrl) return '';
+  if (
+    !preferDirect &&
+    import.meta.env.PROD &&
+    typeof window !== 'undefined' &&
+    window.location.protocol !== 'file:' &&
+    imageKey &&
+    SAFE_STORAGE_KEY_PATTERN.test(imageKey)
+  ) {
+    return `/api/menu-image?key=${encodeURIComponent(imageKey)}`;
+  }
+  return safeUrl;
 }
 
 export function toSafeAdminError(error: unknown, fallback: string): string {

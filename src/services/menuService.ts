@@ -5,7 +5,7 @@ import type { DatabaseMenuItem } from '../types/database.types';
 import { fetchCategories } from './categoryService';
 import { deleteMenuImage, uploadMenuImage } from './storageService';
 
-const ITEM_COLUMNS = 'id, category_id, slug, name, description, price, size_prices, vegetarian, image_url, image_key, is_available, is_active, display_order';
+const ITEM_COLUMNS = 'id, category_id, slug, name, description, price, size_prices, image_url, image_key, is_available, is_active, display_order';
 const MENU_REALTIME_CHANNEL = 'menu:public';
 
 function toMenuItem(row: DatabaseMenuItem, categoryName: string): MenuItem {
@@ -23,7 +23,6 @@ function toMenuItem(row: DatabaseMenuItem, categoryName: string): MenuItem {
     available: row.is_available,
     isActive: row.is_active,
     displayOrder: row.display_order,
-    vegetarian: row.vegetarian,
   };
 }
 
@@ -116,7 +115,6 @@ export async function createMenuItem(draft: MenuItemDraft, categoryName: string)
       description: draft.description.trim() || null,
       price: draft.price,
       size_prices: draft.sizePrices ?? null,
-      vegetarian: draft.vegetarian,
       image_url: imageUrl,
       image_key: imageKey,
       is_available: draft.available,
@@ -164,7 +162,6 @@ export async function updateMenuItem(existing: MenuItem, draft: MenuItemDraft, c
       description: draft.description.trim() || null,
       price: draft.price,
       size_prices: draft.sizePrices ?? null,
-      vegetarian: draft.vegetarian,
       image_url: nextImageUrl,
       image_key: nextImageKey,
       is_available: draft.available,

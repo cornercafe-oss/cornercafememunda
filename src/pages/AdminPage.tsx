@@ -8,7 +8,6 @@ import {
   FolderKanban,
   FolderPlus,
   House,
-  Leaf,
   LogOut,
   Plus,
   Search,
@@ -383,10 +382,6 @@ export function AdminPage({
               <div className="manager-footer">
                 <span>
                   Showing {visibleDishes.length} of {menu.length} menu items
-                </span>
-                <span>
-                  <Leaf size={14} />
-                  Vegetarian dishes marked on customer menu
                 </span>
               </div>
             </section>

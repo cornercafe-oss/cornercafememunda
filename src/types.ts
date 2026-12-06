@@ -30,7 +30,6 @@ export type MenuItem = {
   available: boolean;
   isActive: boolean;
   displayOrder: number;
-  vegetarian: boolean;
 };
 
 export type MenuItemDraft = {
@@ -47,5 +46,4 @@ export type MenuItemDraft = {
   available: boolean;
   isActive: boolean;
   displayOrder: number;
-  vegetarian: boolean;
 };

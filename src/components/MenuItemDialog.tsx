@@ -49,7 +49,6 @@ export function MenuItemDialog({ item, categories, defaultOrder, onClose, onSave
           available: item.available,
           isActive: item.isActive,
           displayOrder: item.displayOrder,
-          vegetarian: item.vegetarian,
         }
       : {
           name: '',
@@ -64,7 +63,6 @@ export function MenuItemDialog({ item, categories, defaultOrder, onClose, onSave
           available: true,
           isActive: true,
           displayOrder: defaultOrder,
-          vegetarian: false,
         },
   );
   const [priceInput, setPriceInput] = useState(() => priceInputValue(item?.price));
@@ -416,16 +414,6 @@ export function MenuItemDialog({ item, categories, defaultOrder, onClose, onSave
           )}
 
           <div className="editor-options">
-            <label className="check-option">
-              <input
-                type="checkbox"
-                checked={draft.vegetarian}
-                onChange={(e) => update('vegetarian', e.target.checked)}
-                disabled={busy}
-              />
-              <span className="veg-dot" />
-              Vegetarian
-            </label>
             <label className="check-option">
               <input
                 type="checkbox"

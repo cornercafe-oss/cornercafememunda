@@ -265,9 +265,10 @@ export function MenuPage({
                 <span>Call Now</span>
                 <strong>9061216864</strong>
               </a>
-              <a className="hero-call-button hero-menu-button" href="#menu">
-                <UtensilsCrossed size={17} aria-hidden="true" />
-                <span>Click to see our menu</span>
+              <a className="hero-call-button" href="tel:+919061211964">
+                <PhoneCall size={17} aria-hidden="true" />
+                <span>Call Now</span>
+                <strong>9061211964</strong>
               </a>
             </div>
           </div>

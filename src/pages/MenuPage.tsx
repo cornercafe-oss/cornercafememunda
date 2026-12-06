@@ -41,7 +41,7 @@ export function MenuPage({ menu, onManage }: Props) {
                     <img className="dish-photo-main" src={item.image} alt={item.name} loading="lazy" onError={(event) => { event.currentTarget.src = fallbackDishImage; }} />
                     <span className="diet-badge" title={item.vegetarian ? 'Vegetarian' : 'Non-vegetarian'}>{item.vegetarian ? <Leaf size={13} /> : <span className="nonveg-dot" />}{item.vegetarian ? 'VEG' : 'NON-VEG'}</span>
                   </div>
-                  <div className="dish-info"><span className="dish-category">{item.category}</span><h3>{item.name}</h3><p>{item.description || 'Freshly made to order.'}</p><div className="dish-bottom"><strong className={`dish-price${item.price === 0 ? ' price-pending' : ''}`}>{formatMenuPrice(item.price)}</strong><span className="made-fresh"><span />Made fresh</span></div></div>
+                  <div className="dish-info"><span className="dish-category">{item.category}</span><h3>{item.name}</h3><p>{item.description || 'Freshly made to order.'}</p><div className="dish-bottom"><strong className={`dish-price${item.price === 0 ? ' price-pending' : ''}`}>{formatMenuPrice(item.price)}</strong></div></div>
                 </article>
               ))}
             </div>

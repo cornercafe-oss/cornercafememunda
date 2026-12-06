@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { ArrowDown, ArrowRight, Clock3, Leaf, Search, SlidersHorizontal, Sparkles, UtensilsCrossed, X } from 'lucide-react';
+import { ArrowDown, ArrowRight, Leaf, Search, SlidersHorizontal, UtensilsCrossed, X } from 'lucide-react';
 import { Brand } from '../components/Brand';
 import storefrontImage from '../assets/corner-cafe-storefront-premium.webp?inline';
 import { formatMenuPrice } from '../lib/formatPrice';
@@ -22,7 +22,7 @@ export function MenuPage({ menu, onManage }: Props) {
 
   return (
     <div className="customer-page" id="top">
-      <div className="notice-bar"><Sparkles size={14} />Made fresh, served with love <span className="notice-divider" /><Clock3 size={14} />Open today <b>11 am – 11 pm</b></div>
+
       <header className="site-header wrap"><Brand /><nav className="site-nav" aria-label="Main navigation"><a href="#menu">Our menu</a><a href="#story">Our story</a></nav><button className="button-manage" onClick={onManage}><SlidersHorizontal size={16} />Manage menu</button></header>
       <main>
         <section className="hero-section wrap">
@@ -49,7 +49,7 @@ export function MenuPage({ menu, onManage }: Props) {
         </div></section>
         <section className="story-section wrap" id="story"><div className="story-mark"><span>✳</span></div><div className="story-copy"><div className="eyebrow">A GOOD MEAL STARTS HERE</div><h2>Made with care.<br /><em>Shared with joy.</em></h2><p>At Corner Cafe, the best moments often happen around a table. We keep things simple: good ingredients, recipes worth coming back to, and food made fresh when you order.</p><a href="#menu">See what’s cooking <ArrowRight size={16} /></a></div><div className="story-photo"><img src={storefrontImage} alt="The Corner Cafe storefront, warmly lit in the evening" loading="lazy" /></div></section>
       </main>
-      <footer className="site-footer"><div className="wrap footer-inner"><Brand compact /><span>Good food. Good mood. © {new Date().getFullYear()} Corner Cafe.</span><a href="#top">Back to top ↑</a></div></footer>
+      <footer className="site-footer"><div className="wrap footer-inner"><span>Good food. Good mood. © {new Date().getFullYear()} Corner Cafe.</span><a href="#top">Back to top ↑</a></div></footer>
     </div>
   );
 }

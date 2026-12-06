@@ -20,6 +20,7 @@ import {
   X,
 } from 'lucide-react';
 import { Brand } from '../components/Brand';
+import { GooglePayMark } from '../components/GooglePayMark';
 import { formatMenuPrice } from '../lib/formatPrice';
 import { usesSizePrices } from '../lib/menuPricing';
 import { resolveOptimizedMenuImageUrl } from '../lib/security';
@@ -528,10 +529,10 @@ export function MenuPage({
                   title="Pay with Google Pay or UPI"
                 >
                   <span className="gpay-mark" aria-hidden="true">
-                    <span>G</span>
+                    <GooglePayMark />
                   </span>
                   <span className="gpay-contact-copy">
-                    <span>GPay</span>
+                    <span>Pay with</span>
                     <strong>9061216864</strong>
                   </span>
                 </button>

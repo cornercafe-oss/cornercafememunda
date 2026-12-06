@@ -3447,27 +3447,16 @@ select:focus-visible {
 }
 
 .gpay-mark {
-  width: 29px;
-  height: 29px;
-  display: grid;
+  display: inline-flex;
+  align-items: center;
   flex: none;
-  place-items: center;
-  border: 2px solid transparent;
-  border-radius: 50%;
-  background:
-    linear-gradient(#fff, #fff) padding-box,
-    conic-gradient(from -45deg, #4285f4 0 25%, #34a853 25% 50%, #fbbc05 50% 75%, #ea4335 75% 100%)
-      border-box;
-  box-shadow: 0 2px 5px #715d1a12;
 }
 
-.gpay-mark > span {
-  background: none;
-  color: #4285f4;
-  font:
-    900 18px/1 Arial,
-    sans-serif;
-  letter-spacing: -1.5px;
+.gpay-mark svg {
+  display: block;
+  width: 60px;
+  height: 32px;
+  filter: drop-shadow(0 2px 5px #715d1a12);
 }
 
 .gpay-contact-copy {
@@ -4230,6 +4219,12 @@ select:focus-visible {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 10px;
+}
+
+.payment-gpay-badge {
+  width: 40px;
+  height: 21px;
+  flex: none;
 }
 
 .payment-note {

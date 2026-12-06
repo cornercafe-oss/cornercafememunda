@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Check, Copy, Download, ExternalLink, Smartphone, X } from 'lucide-react';
+import { Check, Copy, Download, ExternalLink, X } from 'lucide-react';
+import { GooglePayMark } from './GooglePayMark';
 
 type Props = {
   onClose: () => void;
@@ -158,7 +159,7 @@ export function PaymentDialog({ onClose }: Props) {
 
         <div className="payment-app-actions">
           <a className="button-primary" href={gpayHref}>
-            <Smartphone size={16} />
+            <GooglePayMark className="payment-gpay-badge" />
             Open Google Pay
           </a>
           <a className="button-secondary" href={upiHref}>

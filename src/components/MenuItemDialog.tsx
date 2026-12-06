@@ -13,6 +13,25 @@ type Props = {
   onSave: (draft: MenuItemDraft) => Promise<void>;
 };
 
+type ServingSize = 'full' | 'half' | 'quarter';
+
+function priceInputValue(value: number | undefined) {
+  return value && value > 0 ? String(value) : '';
+}
+
+function normalizePriceInput(value: string) {
+  const cleaned = value.replace(/[^\d.]/g, '');
+  const [whole = '', ...decimalParts] = cleaned.split('.');
+  const normalizedWhole = whole.replace(/^0+(?=\d)/, '');
+  if (decimalParts.length === 0) return normalizedWhole;
+  return `${normalizedWhole || '0'}.${decimalParts.join('').slice(0, 2)}`;
+}
+
+function priceNumber(value: string) {
+  const parsed = Number(value);
+  return Number.isFinite(parsed) ? parsed : 0;
+}
+
 export function MenuItemDialog({ item, categories, defaultOrder, onClose, onSave }: Props) {
   const [draft, setDraft] = useState<MenuItemDraft>(() =>
     item
@@ -48,6 +67,12 @@ export function MenuItemDialog({ item, categories, defaultOrder, onClose, onSave
           vegetarian: false,
         },
   );
+  const [priceInput, setPriceInput] = useState(() => priceInputValue(item?.price));
+  const [sizePriceInputs, setSizePriceInputs] = useState<Record<ServingSize, string>>(() => ({
+    full: priceInputValue(item?.sizePrices?.full),
+    half: priceInputValue(item?.sizePrices?.half),
+    quarter: priceInputValue(item?.sizePrices?.quarter),
+  }));
   const [previewObjectUrl, setPreviewObjectUrl] = useState<string | null>(null);
   const [imageError, setImageError] = useState(false);
   const [formError, setFormError] = useState('');
@@ -90,6 +115,18 @@ export function MenuItemDialog({ item, categories, defaultOrder, onClose, onSave
         [key]: value,
       },
     }));
+  };
+
+  const handlePriceInput = (value: string) => {
+    const normalized = normalizePriceInput(value);
+    setPriceInput(normalized);
+    update('price', priceNumber(normalized));
+  };
+
+  const handleSizePriceInput = (key: ServingSize, value: string) => {
+    const normalized = normalizePriceInput(value);
+    setSizePriceInputs((current) => ({ ...current, [key]: normalized }));
+    updateSizePrice(key, priceNumber(normalized));
   };
 
   const handleFileChange = async (event: ChangeEvent<HTMLInputElement>) => {
@@ -148,10 +185,14 @@ export function MenuItemDialog({ item, categories, defaultOrder, onClose, onSave
       setFormError('Enter a valid non-negative price.');
       return;
     }
+    if (resolvedPrice > 100000) {
+      setFormError('Price must be ₹100,000 or less.');
+      return;
+    }
     if (hasServingSizes && draft.sizePrices) {
       const { full, half, quarter } = draft.sizePrices;
-      if (![full, half, quarter].every((value) => Number.isFinite(value) && value >= 0)) {
-        setFormError('All serving-size prices must be 0 or greater.');
+      if (![full, half, quarter].every((value) => Number.isFinite(value) && value >= 0 && value <= 100000)) {
+        setFormError('All serving-size prices must be between ₹0 and ₹100,000.');
         return;
       }
     }
@@ -240,6 +281,16 @@ export function MenuItemDialog({ item, categories, defaultOrder, onClose, onSave
                   const chosen = categories.find((cat) => cat.id === nextId);
                   const categoryName = chosen?.name ?? '';
                   setFormError('');
+                  if (usesSizePrices(categoryName)) {
+                    const prices = draft.sizePrices ?? { full: draft.price, half: 0, quarter: 0 };
+                    setSizePriceInputs({
+                      full: priceInputValue(prices.full),
+                      half: priceInputValue(prices.half),
+                      quarter: priceInputValue(prices.quarter),
+                    });
+                  } else {
+                    setPriceInput(priceInputValue(draft.price));
+                  }
                   setDraft((current) => ({
                     ...current,
                     categoryId: nextId,
@@ -268,14 +319,12 @@ export function MenuItemDialog({ item, categories, defaultOrder, onClose, onSave
                 <span className="input-prefix">
                   <b>₹</b>
                   <input
-                    type="number"
+                    type="text"
+                    inputMode="decimal"
                     required
-                    min="0"
-                    max="100000"
-                    step="0.01"
-                    value={Number.isFinite(draft.price) ? draft.price : ''}
-                    onChange={(e) => update('price', Number(e.target.value))}
-                    placeholder="0"
+                    maxLength={9}
+                    value={priceInput}
+                    onChange={(e) => handlePriceInput(e.target.value)}
                     disabled={busy}
                   />
                 </span>
@@ -297,14 +346,12 @@ export function MenuItemDialog({ item, categories, defaultOrder, onClose, onSave
                     <span className="input-prefix">
                       <b>₹</b>
                       <input
-                        type="number"
+                        type="text"
+                        inputMode="decimal"
                         required
-                        min="0"
-                        max="100000"
-                        step="0.01"
-                        value={draft.sizePrices?.[key] ?? ''}
-                        onChange={(e) => updateSizePrice(key, Number(e.target.value))}
-                        placeholder="0"
+                        maxLength={9}
+                        value={sizePriceInputs[key]}
+                        onChange={(e) => handleSizePriceInput(key, e.target.value)}
                         disabled={busy}
                       />
                     </span>

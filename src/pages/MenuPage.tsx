@@ -4,7 +4,6 @@ import {
   ArrowRight,
   Boxes,
   Coffee,
-  Leaf,
   PhoneCall,
   RefreshCw,
   Search,
@@ -219,10 +218,6 @@ export function MenuPage({ menu, categories, loading, error, onRetry, onManage }
                             <UtensilsCrossed size={24} />
                           </div>
                         )}
-                        <span className="diet-badge" title={item.vegetarian ? 'Vegetarian' : 'Non-vegetarian'}>
-                          {item.vegetarian ? <Leaf size={13} /> : <span className="nonveg-dot" />}
-                          {item.vegetarian ? 'VEG' : 'NON-VEG'}
-                        </span>
                         {!item.available && (
                           <span className="sold-out-badge" aria-label="Sold out">
                             — Sold Out —

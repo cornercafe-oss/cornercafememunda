@@ -43,6 +43,14 @@ const HERO_SLIDES = [
     src: './images/corner-cafe-hero-alfaham-grill.webp',
     alt: 'Charcoal-grilled Al Faham cooking over hot embers at Corner Cafe',
   },
+  {
+    src: './images/corner-cafe-hero-delivery.webp',
+    alt: 'Corner Cafe home delivery available — call 9061216864',
+  },
+  {
+    src: './images/corner-cafe-hero-bulk-orders.webp',
+    alt: 'Corner Cafe takes bulk and party orders',
+  },
 ] as const;
 
 export function MenuPage({ menu, categories, loading, error, onRetry, onManage }: Props) {

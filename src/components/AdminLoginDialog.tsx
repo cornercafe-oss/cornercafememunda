@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react';
-import { Eye, EyeOff, LockKeyhole, Mail, X } from 'lucide-react';
+import { Eye, EyeOff, KeyRound, LockKeyhole, X } from 'lucide-react';
 
 type Props = {
   onClose: () => void;
@@ -58,9 +58,9 @@ export function AdminLoginDialog({ onClose, onLogin }: Props) {
 
         <form onSubmit={submit}>
           <label className="field-label">
-            Username or email
+            Username
             <span className="login-input">
-              <Mail size={16} />
+              <KeyRound size={16} />
               <input
                 autoFocus
                 type="text"

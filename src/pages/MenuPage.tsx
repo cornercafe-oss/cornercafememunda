@@ -35,16 +35,12 @@ export function MenuPage({ menu, onManage }: Props) {
       <main>
         <section className="hero-section wrap">
           <div className="hero-copy">
-            <div className="eyebrow"><span className="eyebrow-line" />ORDERS &amp; CONTACT</div>
-            <h1>Good food for<br /><em>every gathering.</em></h1>
-            <p>Party orders welcome. Home delivery is available around Memunda. Call us to plan your order.</p>
-            <a className="hero-call-button" href="tel:+919061216864"><PhoneCall size={17} aria-hidden="true" /><span>Call the cafe</span><strong>9061216864</strong></a>
+            <div className="hero-service-highlights" aria-label="Cafe services"><span>We take party orders</span><span>Home delivery available</span></div>
+            <a className="hero-call-button" href="tel:+919061216864"><PhoneCall size={17} aria-hidden="true" /><span>Call Now</span><strong>9061216864</strong></a>
             <div className="hero-contact-grid" aria-label="Cafe contact and payment details">
-              <a href="tel:+919061216864"><span>Shop</span><strong>9061216864</strong></a>
               <a href="tel:+919061211964"><span>Owner</span><strong>9061211964</strong></a>
               <div><span>GPay</span><strong>9061216864</strong></div>
             </div>
-            <div className="hero-service-highlights"><span>Home delivery available</span><span>Party orders welcome</span></div>
           </div>
           <div className="hero-visual"><img src="./images/corner-cafe-hero-food.webp" alt="Al Faham with porotta and mayonnaise, alongside shawarma and masala shawaya" /><div className="hero-stamp"><span>MADE WITH</span><strong>♥</strong><span>CARE, ALWAYS</span></div></div>
         </section>

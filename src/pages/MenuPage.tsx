@@ -52,7 +52,6 @@ export function MenuPage({
   const [query, setQuery] = useState('');
   const [fallbackDirectImages, setFallbackDirectImages] = useState<Record<string, boolean>>({});
   const [brokenImages, setBrokenImages] = useState<Record<string, boolean>>({});
-  const [activeStoryDishName, setActiveStoryDishName] = useState('');
 
   const activeHeroSlides = useMemo<HeroCarouselSlide[]>(() => {
     const active = heroSlides.filter((slide) => slide.isActive && slide.imageUrl);
@@ -107,10 +106,6 @@ export function MenuPage({
         [`story:${slide.id}`]: true,
       }));
     }
-  }, []);
-
-  const handleStorySlideChange = useCallback((slide: HeroCarouselSlide) => {
-    setActiveStoryDishName(slide.alt);
   }, []);
 
   const categoryTabs = useMemo(() => {
@@ -407,28 +402,12 @@ export function MenuPage({
         </section>
 
         {storyLineSlides.length > 0 && (
-          <section
-            className="story-line-section wrap"
-            id="story-line"
-            aria-labelledby="story-line-heading"
-          >
-            <div className="story-line-copy">
-              <div className="eyebrow">FRESH FROM OUR KITCHEN</div>
-              <h2 id="story-line-heading">Story Line</h2>
-              <p>
-                Swipe through our signature dishes cooked fresh every day—from smoky Al Faham and
-                shawarma to crisp evening snacks.
-              </p>
-              {activeStoryDishName && (
-                <span className="story-line-pill">{activeStoryDishName}</span>
-              )}
-            </div>
+          <section className="story-line-section wrap" id="story-line" aria-label="Story Line">
             <div className="hero-visual story-line-visual">
               <HeroCarousel
                 slides={storyLineSlides}
                 ariaLabel="Story Line food items"
                 onSlideError={handleStorySlideError}
-                onActiveSlideChange={handleStorySlideChange}
               />
             </div>
           </section>

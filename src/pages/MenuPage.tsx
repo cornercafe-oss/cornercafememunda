@@ -32,7 +32,7 @@ const HERO_SLIDES = [
     alt: 'Corner Cafe storefront illuminated at night',
   },
   {
-    src: './images/corner-cafe-hero-storefront.webp',
+    src: './images/corner-cafe-hero-storefront.jpg',
     alt: 'Corner Cafe exterior view at night',
   },
   {

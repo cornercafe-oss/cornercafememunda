@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { AdminPage } from './pages/AdminPage';
 import { MenuPage } from './pages/MenuPage';
 import { AdminLoginDialog } from './components/AdminLoginDialog';
@@ -53,11 +53,27 @@ export default function App() {
 
   const [toast, setToast] = useState('');
   const [toastError, setToastError] = useState(false);
+  const activeModalRef = useRef<'dish' | 'category' | 'confirm' | 'login' | null>(null);
 
   const notify = useCallback((message: string, error = false) => {
     setToast(message);
     setToastError(error);
     window.setTimeout(() => setToast(''), 3200);
+  }, []);
+
+  const pushModalHistory = useCallback((modal: 'dish' | 'category' | 'confirm' | 'login') => {
+    if (window.location.protocol === 'file:') return;
+    if (activeModalRef.current === modal) return;
+    activeModalRef.current = modal;
+    window.history.pushState({ ...window.history.state, modal }, '', window.location.href);
+  }, []);
+
+  const popModalHistory = useCallback((modal: 'dish' | 'category' | 'confirm' | 'login') => {
+    if (window.location.protocol === 'file:') return;
+    if (activeModalRef.current === modal) {
+      activeModalRef.current = null;
+      window.history.back();
+    }
   }, []);
 
   const navigateTo = useCallback((nextView: 'customer' | 'admin') => {
@@ -70,10 +86,26 @@ export default function App() {
 
   useEffect(() => {
     const onPopState = () => {
+      const openModal = activeModalRef.current;
+      if (openModal) {
+        activeModalRef.current = null;
+        setConfirmState(null);
+        setEditingDish(undefined);
+        setEditingCategory(undefined);
+        setLoginOpen(false);
+        if (openModal === 'login' && !adminUser && isAdminPath()) {
+          navigateTo('customer');
+        }
+        return;
+      }
+
       const wantsAdmin = isAdminPath();
       if (wantsAdmin) {
         setView('admin');
-        if (authReady && !adminUser) setLoginOpen(true);
+        if (authReady && !adminUser) {
+          setLoginOpen(true);
+          pushModalHistory('login');
+        }
       } else {
         setView('customer');
         setLoginOpen(false);
@@ -81,7 +113,7 @@ export default function App() {
     };
     window.addEventListener('popstate', onPopState);
     return () => window.removeEventListener('popstate', onPopState);
-  }, [adminUser, authReady]);
+  }, [adminUser, authReady, navigateTo, pushModalHistory]);
 
   useEffect(() => {
     let active = true;
@@ -91,12 +123,16 @@ export default function App() {
         setAdminUser(user);
         if (!user && isAdminPath()) {
           setLoginOpen(true);
+          pushModalHistory('login');
         }
       })
       .catch(() => {
         if (!active) return;
         setAdminUser(null);
-        if (isAdminPath()) setLoginOpen(true);
+        if (isAdminPath()) {
+          setLoginOpen(true);
+          pushModalHistory('login');
+        }
       })
       .finally(() => {
         if (active) setAuthReady(true);
@@ -104,7 +140,7 @@ export default function App() {
     return () => {
       active = false;
     };
-  }, []);
+  }, [pushModalHistory]);
 
   const refreshCatalog = useCallback(
     async (options: { showLoading?: boolean; includeInactive?: boolean } = {}) => {
@@ -144,11 +180,13 @@ export default function App() {
       navigateTo('admin');
     } else {
       setLoginOpen(true);
+      pushModalHistory('login');
     }
   };
 
   const handleCloseLogin = () => {
     setLoginOpen(false);
+    popModalHistory('login');
     if (view === 'admin' && !adminUser) {
       navigateTo('customer');
     }
@@ -158,8 +196,39 @@ export default function App() {
     const user = await signInAdmin(email, password);
     setAdminUser(user);
     setLoginOpen(false);
-    navigateTo('admin');
+    if (activeModalRef.current === 'login' && window.location.protocol !== 'file:') {
+      activeModalRef.current = null;
+      setView('admin');
+      window.history.replaceState({ view: 'admin' }, '', '/admin');
+    } else {
+      navigateTo('admin');
+    }
     notify('Signed in to menu management.');
+  };
+
+  const openDishDialog = (item: MenuItem | null) => {
+    setEditingDish(item);
+    pushModalHistory('dish');
+  };
+
+  const closeDishDialog = () => {
+    setEditingDish(undefined);
+    popModalHistory('dish');
+  };
+
+  const openCategoryDialog = (category: MenuCategory | null) => {
+    setEditingCategory(category);
+    pushModalHistory('category');
+  };
+
+  const closeCategoryDialog = () => {
+    setEditingCategory(undefined);
+    popModalHistory('category');
+  };
+
+  const closeConfirmDialog = () => {
+    setConfirmState(null);
+    popModalHistory('confirm');
   };
 
   const handleAdminLogout = async () => {
@@ -183,7 +252,7 @@ export default function App() {
       await createMenuItem(draft, categoryName);
       notify('Dish added to the menu.');
     }
-    setEditingDish(undefined);
+    closeDishDialog();
     await refreshCatalog({ includeInactive: true });
   };
 
@@ -201,6 +270,7 @@ export default function App() {
       if (isAuthExpiredError(reason)) {
         setAdminUser(null);
         setLoginOpen(true);
+        pushModalHistory('login');
       }
       notify(toSafeAdminError(reason, 'Could not update availability.'), true);
     } finally {
@@ -240,6 +310,7 @@ export default function App() {
         },
       ],
     });
+    pushModalHistory('confirm');
   };
 
   const handleSaveCategory = async (draft: CategoryDraft) => {
@@ -250,7 +321,7 @@ export default function App() {
       await createCategory(draft);
       notify('Category created. You can now assign dishes to it.');
     }
-    setEditingCategory(undefined);
+    closeCategoryDialog();
     await refreshCatalog({ includeInactive: true });
   };
 
@@ -269,6 +340,7 @@ export default function App() {
       if (isAuthExpiredError(reason)) {
         setAdminUser(null);
         setLoginOpen(true);
+        pushModalHistory('login');
       }
       notify(toSafeAdminError(reason, 'Could not update category.'), true);
     } finally {
@@ -317,6 +389,7 @@ export default function App() {
           : []),
       ],
     });
+    pushModalHistory('confirm');
   };
 
   const showAdminDashboard = view === 'admin' && Boolean(adminUser);
@@ -331,12 +404,12 @@ export default function App() {
           pendingCategoryIds={pendingCategoryIds}
           onBack={() => navigateTo('customer')}
           onSignOut={handleAdminLogout}
-          onAddDish={() => setEditingDish(null)}
-          onEditDish={setEditingDish}
+          onAddDish={() => openDishDialog(null)}
+          onEditDish={openDishDialog}
           onToggleAvailability={handleToggleAvailability}
           onRemoveDish={handleRemoveDish}
-          onAddCategory={() => setEditingCategory(null)}
-          onEditCategory={setEditingCategory}
+          onAddCategory={() => openCategoryDialog(null)}
+          onEditCategory={openCategoryDialog}
           onToggleCategoryActive={handleToggleCategoryActive}
           onDeleteCategory={handleDeleteCategory}
         />
@@ -356,7 +429,7 @@ export default function App() {
           item={editingDish}
           categories={categories}
           defaultOrder={menu.length}
-          onClose={() => setEditingDish(undefined)}
+          onClose={closeDishDialog}
           onSave={handleSaveDish}
         />
       )}
@@ -366,7 +439,7 @@ export default function App() {
           category={editingCategory}
           categories={categories}
           defaultOrder={categories.length}
-          onClose={() => setEditingCategory(undefined)}
+          onClose={closeCategoryDialog}
           onSave={handleSaveCategory}
         />
       )}
@@ -376,7 +449,7 @@ export default function App() {
           title={confirmState.title}
           description={confirmState.description}
           actions={confirmState.actions}
-          onClose={() => setConfirmState(null)}
+          onClose={closeConfirmDialog}
         />
       )}
 

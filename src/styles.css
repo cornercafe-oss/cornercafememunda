@@ -4072,6 +4072,10 @@ select:focus-visible {
   display: none;
 }
 
+.hero-carousel-track.is-single {
+  cursor: default;
+}
+
 .hero-carousel-track.is-dragging {
   scroll-snap-type: none;
   scroll-behavior: auto;
@@ -4123,6 +4127,11 @@ select:focus-visible {
 .hero-carousel-dot.is-active {
   background: var(--brand-yellow);
   transform: scale(1.2);
+}
+
+.hero-carousel-dot.is-edge {
+  opacity: 0.72;
+  transform: scale(0.8);
 }
 
 .menu-grid {
@@ -4226,6 +4235,61 @@ select:focus-visible {
   width: 40px;
   height: 21px;
   flex: none;
+}
+
+.story-line-section {
+  display: grid;
+  grid-template-columns: 0.85fr 1.15fr;
+  align-items: center;
+  gap: 52px;
+  padding-top: 64px;
+  padding-bottom: 12px;
+}
+
+.story-line-copy {
+  display: grid;
+  gap: 12px;
+  justify-items: start;
+}
+
+.story-line-copy h2 {
+  margin: 0;
+  font: 700 clamp(30px, 3.6vw, 42px) / 1.12 var(--display);
+  letter-spacing: -1.6px;
+  color: #252b22;
+}
+
+.story-line-copy p {
+  margin: 0;
+  max-width: 390px;
+  color: #70766d;
+  font-size: 14px;
+  line-height: 1.75;
+}
+
+.story-line-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 6px 12px;
+  border: 1px solid #f0e1a5;
+  border-radius: 999px;
+  background: #fff8df;
+  color: #5e4c13;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.story-line-visual {
+  padding: 0;
+}
+
+@media (max-width: 900px) {
+  .story-line-section {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 18px;
+    padding-top: 44px;
+    padding-bottom: 8px;
+  }
 }
 
 .payment-note {

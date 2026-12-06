@@ -112,7 +112,9 @@ export async function validateMenuImageContent(file: File): Promise<DetectedForm
     dims.height > MAX_IMAGE_DIMENSION ||
     dims.width * dims.height > MAX_IMAGE_PIXELS
   ) {
-    throw new Error(`Image dimensions must be ${MAX_IMAGE_DIMENSION}x${MAX_IMAGE_DIMENSION} pixels or smaller.`);
+    throw new Error(
+      `Image dimensions must be ${MAX_IMAGE_DIMENSION}x${MAX_IMAGE_DIMENSION} pixels or smaller.`,
+    );
   }
 
   return detected;

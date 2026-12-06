@@ -6,10 +6,18 @@ type BrandProps = { variant?: 'customer' | 'admin' };
 export function Brand({ variant = 'customer' }: BrandProps) {
   return (
     <a className={`brand brand-${variant}`} href="#top" aria-label="Corner Cafe home">
-      <span className="brand-mark"><img src={logoSrc} alt="" aria-hidden="true" /></span>
+      <span className="brand-mark">
+        <img src={logoSrc} alt="" aria-hidden="true" />
+      </span>
       <span className="brand-wordmark">
-        <strong><span>Corner</span><span>Cafe</span></strong>
-        <small><MapPin size={13} aria-hidden="true" /><span>Memunda, Vadakara</span></small>
+        <strong>
+          <span>Corner</span>
+          <span>Cafe</span>
+        </strong>
+        <small>
+          <MapPin size={13} aria-hidden="true" />
+          <span>Memunda, Vadakara</span>
+        </small>
       </span>
     </a>
   );

@@ -97,7 +97,11 @@ export function AdminLoginDialog({ onClose, onLogin }: Props) {
               </button>
             </span>
           </label>
-          {error && <p className="category-error" role="alert">{error}</p>}
+          {error && (
+            <p className="category-error" role="alert">
+              {error}
+            </p>
+          )}
           <div className="dialog-actions">
             <button className="button-secondary" type="button" onClick={onClose} disabled={busy}>
               Cancel

@@ -35,10 +35,19 @@ export function toSafeAdminError(error: unknown, fallback: string): string {
   const message = error instanceof Error ? error.message : '';
   const lower = message.toLowerCase();
 
-  if (lower.includes('jwt') || lower.includes('expired') || lower.includes('unauthorized') || lower.includes('401')) {
+  if (
+    lower.includes('jwt') ||
+    lower.includes('expired') ||
+    lower.includes('unauthorized') ||
+    lower.includes('401')
+  ) {
     return 'Your admin session expired. Please sign in again.';
   }
-  if (lower.includes('row-level security') || lower.includes('permission denied') || lower.includes('403')) {
+  if (
+    lower.includes('row-level security') ||
+    lower.includes('permission denied') ||
+    lower.includes('403')
+  ) {
     return 'You do not have permission to perform this action.';
   }
   if (lower.includes('duplicate') || lower.includes('unique')) {
@@ -47,7 +56,11 @@ export function toSafeAdminError(error: unknown, fallback: string): string {
   if (lower.includes('foreign key') || lower.includes('23503')) {
     return 'This category has dishes assigned to it. Deactivate it or move its dishes first.';
   }
-  if (lower.includes('check constraint') || lower.includes('price') || lower.includes('display_order')) {
+  if (
+    lower.includes('check constraint') ||
+    lower.includes('price') ||
+    lower.includes('display_order')
+  ) {
     return 'Please check that all fields have valid values.';
   }
   if (
@@ -70,5 +83,10 @@ export function toSafeAdminError(error: unknown, fallback: string): string {
 
 export function isAuthExpiredError(error: unknown): boolean {
   const message = error instanceof Error ? error.message.toLowerCase() : '';
-  return message.includes('jwt') || message.includes('expired') || message.includes('not authenticated') || message.includes('401');
+  return (
+    message.includes('jwt') ||
+    message.includes('expired') ||
+    message.includes('not authenticated') ||
+    message.includes('401')
+  );
 }

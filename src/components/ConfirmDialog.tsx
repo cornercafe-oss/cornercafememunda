@@ -75,7 +75,11 @@ export function ConfirmDialog({ title, description, actions, onClose }: Props) {
           </button>
         </div>
 
-        {error && <p className="category-error" role="alert">{error}</p>}
+        {error && (
+          <p className="category-error" role="alert">
+            {error}
+          </p>
+        )}
 
         <div className="dialog-actions confirm-actions">
           <button

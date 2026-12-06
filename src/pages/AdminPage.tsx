@@ -62,7 +62,8 @@ export function AdminPage({
       menu.filter((item) => {
         const matchesCat = categoryFilter === 'ALL' || item.categoryId === categoryFilter;
         const term = query.trim().toLocaleLowerCase();
-        const matchesQuery = !term || `${item.name} ${item.category}`.toLocaleLowerCase().includes(term);
+        const matchesQuery =
+          !term || `${item.name} ${item.category}`.toLocaleLowerCase().includes(term);
         return matchesCat && matchesQuery;
       }),
     [menu, categoryFilter, query],
@@ -217,9 +218,7 @@ export function AdminPage({
                 <span>Available now</span>
                 <strong>{availableCount}</strong>
               </div>
-              <span className="stat-note">
-                {activeCount - availableCount} marked sold out
-              </span>
+              <span className="stat-note">{activeCount - availableCount} marked sold out</span>
             </article>
           </div>
 
@@ -255,7 +254,8 @@ export function AdminPage({
                   <option value="ALL">All categories</option>
                   {categories.map((cat) => (
                     <option key={cat.id} value={cat.id}>
-                      {cat.name}{!cat.isActive ? ' (Hidden)' : ''}
+                      {cat.name}
+                      {!cat.isActive ? ' (Hidden)' : ''}
                     </option>
                   ))}
                 </select>
@@ -304,7 +304,10 @@ export function AdminPage({
                           </td>
                           <td>
                             {usesSizePrices(item.category) && item.sizePrices ? (
-                              <div className="table-size-prices" aria-label="Full, half and quarter prices">
+                              <div
+                                className="table-size-prices"
+                                aria-label="Full, half and quarter prices"
+                              >
                                 <span>
                                   F <b>{formatMenuPrice(item.sizePrices.full)}</b>
                                 </span>
@@ -316,7 +319,9 @@ export function AdminPage({
                                 </span>
                               </div>
                             ) : (
-                              <strong className={`table-price${item.price === 0 ? ' price-pending' : ''}`}>
+                              <strong
+                                className={`table-price${item.price === 0 ? ' price-pending' : ''}`}
+                              >
                                 {formatMenuPrice(item.price, 'Set price')}
                               </strong>
                             )}
@@ -333,7 +338,9 @@ export function AdminPage({
                               <span className="switch-track">
                                 <span />
                               </span>
-                              <span>{toggling ? 'Saving…' : item.available ? 'Available' : 'Sold out'}</span>
+                              <span>
+                                {toggling ? 'Saving…' : item.available ? 'Available' : 'Sold out'}
+                              </span>
                             </button>
                           </td>
                           <td>
@@ -409,7 +416,8 @@ export function AdminPage({
                   />
                 </label>
                 <span className="results-count">
-                  {visibleCategories.length} {visibleCategories.length === 1 ? 'category' : 'categories'}
+                  {visibleCategories.length}{' '}
+                  {visibleCategories.length === 1 ? 'category' : 'categories'}
                 </span>
               </div>
 

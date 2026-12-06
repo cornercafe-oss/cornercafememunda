@@ -135,7 +135,11 @@ export function MenuItemDialog({ item, categories, defaultOrder, onClose, onSave
     try {
       await validateMenuImageContent(file);
     } catch (reason) {
-      setFormError(reason instanceof Error ? reason.message : 'Please choose a valid WebP, PNG, or JPEG image.');
+      setFormError(
+        reason instanceof Error
+          ? reason.message
+          : 'Please choose a valid WebP, PNG, or JPEG image.',
+      );
       input.value = '';
       return;
     }
@@ -166,11 +170,12 @@ export function MenuItemDialog({ item, categories, defaultOrder, onClose, onSave
     }));
   };
 
-  const activePreviewUrl = previewObjectUrl || (draft.removeImage ? '' : toSafeHttpsImageUrl(draft.imageUrl));
+  const activePreviewUrl =
+    previewObjectUrl || (draft.removeImage ? '' : toSafeHttpsImageUrl(draft.imageUrl));
 
   const submit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    const resolvedPrice = hasServingSizes ? draft.sizePrices?.full ?? 0 : draft.price;
+    const resolvedPrice = hasServingSizes ? (draft.sizePrices?.full ?? 0) : draft.price;
     if (!draft.name.trim()) {
       setFormError('Enter a dish name.');
       return;
@@ -189,7 +194,11 @@ export function MenuItemDialog({ item, categories, defaultOrder, onClose, onSave
     }
     if (hasServingSizes && draft.sizePrices) {
       const { full, half, quarter } = draft.sizePrices;
-      if (![full, half, quarter].every((value) => Number.isFinite(value) && value >= 0 && value <= 100000)) {
+      if (
+        ![full, half, quarter].every(
+          (value) => Number.isFinite(value) && value >= 0 && value <= 100000,
+        )
+      ) {
         setFormError('All serving-size prices must be between ₹0 and ₹100,000.');
         return;
       }
@@ -222,7 +231,12 @@ export function MenuItemDialog({ item, categories, defaultOrder, onClose, onSave
         if (event.target === event.currentTarget && !busy) onClose();
       }}
     >
-      <section className="item-dialog" role="dialog" aria-modal="true" aria-labelledby="dialog-title">
+      <section
+        className="item-dialog"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="dialog-title"
+      >
         <div className="dialog-heading">
           <div>
             <span className="eyebrow">MENU EDITOR</span>
@@ -294,7 +308,13 @@ export function MenuItemDialog({ item, categories, defaultOrder, onClose, onSave
                     categoryId: nextId,
                     category: categoryName,
                     ...(usesSizePrices(categoryName)
-                      ? { sizePrices: current.sizePrices ?? { full: current.price, half: 0, quarter: 0 } }
+                      ? {
+                          sizePrices: current.sizePrices ?? {
+                            full: current.price,
+                            half: 0,
+                            quarter: 0,
+                          },
+                        }
                       : {}),
                   }));
                 }}
@@ -306,7 +326,8 @@ export function MenuItemDialog({ item, categories, defaultOrder, onClose, onSave
                 </option>
                 {categories.map((cat) => (
                   <option key={cat.id} value={cat.id}>
-                    {cat.name}{!cat.isActive ? ' (Hidden)' : ''}
+                    {cat.name}
+                    {!cat.isActive ? ' (Hidden)' : ''}
                   </option>
                 ))}
               </select>
@@ -334,11 +355,13 @@ export function MenuItemDialog({ item, categories, defaultOrder, onClose, onSave
             <fieldset className="size-price-editor">
               <legend>Full, Half and Quarter prices</legend>
               <div className="size-price-fields">
-                {([
-                  ['full', 'Full (F)'],
-                  ['half', 'Half (H)'],
-                  ['quarter', 'Quarter (Q)'],
-                ] as const).map(([key, label]) => (
+                {(
+                  [
+                    ['full', 'Full (F)'],
+                    ['half', 'Half (H)'],
+                    ['quarter', 'Quarter (Q)'],
+                  ] as const
+                ).map(([key, label]) => (
                   <label className="field-label" key={key}>
                     {label}
                     <span className="input-prefix">
@@ -434,7 +457,11 @@ export function MenuItemDialog({ item, categories, defaultOrder, onClose, onSave
             </label>
           </div>
 
-          {formError && <p className="category-error" role="alert">{formError}</p>}
+          {formError && (
+            <p className="category-error" role="alert">
+              {formError}
+            </p>
+          )}
 
           <div className="dialog-actions">
             <button className="button-secondary" type="button" onClick={onClose} disabled={busy}>

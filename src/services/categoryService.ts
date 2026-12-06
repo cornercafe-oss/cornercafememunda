@@ -12,7 +12,12 @@ function slugify(value: string): string {
     .replace(/^-+|-+$/g, '');
 }
 
-function toMenuCategory(row: Pick<DatabaseMenuCategory, 'id' | 'name' | 'slug' | 'description' | 'display_order' | 'is_active'>): MenuCategory {
+function toMenuCategory(
+  row: Pick<
+    DatabaseMenuCategory,
+    'id' | 'name' | 'slug' | 'description' | 'display_order' | 'is_active'
+  >,
+): MenuCategory {
   return {
     id: row.id,
     name: row.name,
@@ -23,7 +28,9 @@ function toMenuCategory(row: Pick<DatabaseMenuCategory, 'id' | 'name' | 'slug' |
   };
 }
 
-export async function fetchCategories(options: { includeInactive?: boolean } = {}): Promise<MenuCategory[]> {
+export async function fetchCategories(
+  options: { includeInactive?: boolean } = {},
+): Promise<MenuCategory[]> {
   let query = insforge.database
     .from('menu_categories')
     .select(CATEGORY_COLUMNS)
@@ -50,7 +57,8 @@ export async function createCategory(draft: CategoryDraft): Promise<MenuCategory
   if (!name) throw new Error('Enter a category name.');
   if (name.length > 60) throw new Error('Category name must be 60 characters or fewer.');
   const description = draft.description.trim();
-  if (description.length > 200) throw new Error('Category description must be 200 characters or fewer.');
+  if (description.length > 200)
+    throw new Error('Category description must be 200 characters or fewer.');
 
   const baseSlug = slugify(name) || `category-${Date.now()}`;
   const payload = {
@@ -85,7 +93,8 @@ export async function updateCategory(id: string, draft: CategoryDraft): Promise<
   if (!name) throw new Error('Enter a category name.');
   if (name.length > 60) throw new Error('Category name must be 60 characters or fewer.');
   const description = draft.description.trim();
-  if (description.length > 200) throw new Error('Category description must be 200 characters or fewer.');
+  if (description.length > 200)
+    throw new Error('Category description must be 200 characters or fewer.');
 
   const { data, error } = await insforge.database
     .from('menu_categories')
@@ -116,14 +125,13 @@ export async function setCategoryActive(id: string, isActive: boolean): Promise<
 }
 
 export async function deleteCategory(id: string): Promise<void> {
-  const { error } = await insforge.database
-    .from('menu_categories')
-    .delete()
-    .eq('id', id);
+  const { error } = await insforge.database.from('menu_categories').delete().eq('id', id);
 
   if (error) {
     if (/foreign key|23503|violates/i.test(error.message)) {
-      throw new Error('This category has dishes assigned to it. Deactivate the category or move its dishes first.');
+      throw new Error(
+        'This category has dishes assigned to it. Deactivate the category or move its dishes first.',
+      );
     }
     throw new Error(error.message);
   }

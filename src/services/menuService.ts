@@ -5,7 +5,8 @@ import type { DatabaseMenuItem } from '../types/database.types';
 import { fetchCategories } from './categoryService';
 import { deleteMenuImage, uploadMenuImage } from './storageService';
 
-const ITEM_COLUMNS = 'id, category_id, slug, name, description, price, size_prices, image_url, image_key, is_available, is_active, display_order';
+const ITEM_COLUMNS =
+  'id, category_id, slug, name, description, price, size_prices, image_url, image_key, is_available, is_active, display_order';
 const MENU_REALTIME_CHANNEL = 'menu:public';
 
 function toMenuItem(row: DatabaseMenuItem, categoryName: string): MenuItem {
@@ -44,7 +45,11 @@ function validateItemDraft(draft: MenuItemDraft) {
   }
   if (draft.sizePrices) {
     const { full, half, quarter } = draft.sizePrices;
-    if (![full, half, quarter].every((value) => Number.isFinite(value) && value >= 0 && value <= 100000)) {
+    if (
+      ![full, half, quarter].every(
+        (value) => Number.isFinite(value) && value >= 0 && value <= 100000,
+      )
+    ) {
       throw new Error('All serving-size prices must be between 0 and 100,000.');
     }
   }
@@ -90,13 +95,19 @@ export async function fetchCatalog(options: { includeInactive?: boolean } = {}):
   return { categories, menu };
 }
 
-export async function fetchItemsByCategory(categoryId: string, includeInactive = false): Promise<MenuItem[]> {
+export async function fetchItemsByCategory(
+  categoryId: string,
+  includeInactive = false,
+): Promise<MenuItem[]> {
   const { categories, menu } = await fetchCatalog({ includeInactive });
   if (!categories.some((category) => category.id === categoryId)) return [];
   return menu.filter((item) => item.categoryId === categoryId);
 }
 
-export async function createMenuItem(draft: MenuItemDraft, categoryName: string): Promise<MenuItem> {
+export async function createMenuItem(
+  draft: MenuItemDraft,
+  categoryName: string,
+): Promise<MenuItem> {
   validateItemDraft(draft);
 
   let uploaded: { url: string; key: string } | null = null;
@@ -109,18 +120,20 @@ export async function createMenuItem(draft: MenuItemDraft, categoryName: string)
 
   const { data, error } = await insforge.database
     .from('menu_items')
-    .insert([{
-      category_id: draft.categoryId,
-      name: draft.name.trim(),
-      description: draft.description.trim() || null,
-      price: draft.price,
-      size_prices: draft.sizePrices ?? null,
-      image_url: imageUrl,
-      image_key: imageKey,
-      is_available: draft.available,
-      is_active: draft.isActive,
-      display_order: normalizeDisplayOrder(draft.displayOrder),
-    }])
+    .insert([
+      {
+        category_id: draft.categoryId,
+        name: draft.name.trim(),
+        description: draft.description.trim() || null,
+        price: draft.price,
+        size_prices: draft.sizePrices ?? null,
+        image_url: imageUrl,
+        image_key: imageKey,
+        is_available: draft.available,
+        is_active: draft.isActive,
+        display_order: normalizeDisplayOrder(draft.displayOrder),
+      },
+    ])
     .select(ITEM_COLUMNS)
     .single();
 
@@ -134,7 +147,11 @@ export async function createMenuItem(draft: MenuItemDraft, categoryName: string)
   return toMenuItem(data as DatabaseMenuItem, categoryName);
 }
 
-export async function updateMenuItem(existing: MenuItem, draft: MenuItemDraft, categoryName: string): Promise<MenuItem> {
+export async function updateMenuItem(
+  existing: MenuItem,
+  draft: MenuItemDraft,
+  categoryName: string,
+): Promise<MenuItem> {
   validateItemDraft(draft);
 
   let uploaded: { url: string; key: string } | null = null;
@@ -146,13 +163,9 @@ export async function updateMenuItem(existing: MenuItem, draft: MenuItemDraft, c
     ? uploaded.url
     : draft.removeImage
       ? null
-      : (toSafeHttpsImageUrl(draft.imageUrl) || null);
+      : toSafeHttpsImageUrl(draft.imageUrl) || null;
 
-  const nextImageKey = uploaded
-    ? uploaded.key
-    : draft.removeImage
-      ? null
-      : existing.imageKey;
+  const nextImageKey = uploaded ? uploaded.key : draft.removeImage ? null : existing.imageKey;
 
   const { data, error } = await insforge.database
     .from('menu_items')
@@ -179,7 +192,10 @@ export async function updateMenuItem(existing: MenuItem, draft: MenuItemDraft, c
     throw new Error(error?.message ?? 'Could not update dish.');
   }
 
-  const shouldRemoveOldImage = Boolean(existing.imageKey) && (Boolean(uploaded) || Boolean(draft.removeImage)) && existing.imageKey !== nextImageKey;
+  const shouldRemoveOldImage =
+    Boolean(existing.imageKey) &&
+    (Boolean(uploaded) || Boolean(draft.removeImage)) &&
+    existing.imageKey !== nextImageKey;
   if (shouldRemoveOldImage) {
     await deleteMenuImage(existing.imageKey).catch(() => {});
   }
@@ -206,10 +222,7 @@ export async function setMenuItemActive(id: string, isActive: boolean): Promise<
 }
 
 export async function deleteMenuItem(item: MenuItem): Promise<void> {
-  const { error } = await insforge.database
-    .from('menu_items')
-    .delete()
-    .eq('id', item.id);
+  const { error } = await insforge.database.from('menu_items').delete().eq('id', item.id);
 
   if (error) throw new Error(error.message);
 

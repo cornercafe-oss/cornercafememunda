@@ -78,15 +78,19 @@ export function MenuPage({ menu, categories, loading, error, onRetry, onManage }
     return ['All dishes', ...orderedActiveNames];
   }, [categories, activeItems]);
 
-  const effectiveCategory = categoryTabs.includes(selectedCategory) ? selectedCategory : 'All dishes';
+  const effectiveCategory = categoryTabs.includes(selectedCategory)
+    ? selectedCategory
+    : 'All dishes';
 
   const visible = useMemo(
     () =>
       activeItems.filter((item) => {
-        const matchesCategory = effectiveCategory === 'All dishes' || item.category === effectiveCategory;
+        const matchesCategory =
+          effectiveCategory === 'All dishes' || item.category === effectiveCategory;
         const term = query.trim().toLocaleLowerCase();
         const matchesSearch =
-          !term || `${item.name} ${item.category} ${item.description}`.toLocaleLowerCase().includes(term);
+          !term ||
+          `${item.name} ${item.category} ${item.description}`.toLocaleLowerCase().includes(term);
         return matchesCategory && matchesSearch;
       }),
     [activeItems, effectiveCategory, query],
@@ -116,14 +120,25 @@ export function MenuPage({ menu, categories, loading, error, onRetry, onManage }
         <section className="hero-section wrap">
           <div className="hero-copy">
             <div className="hero-service-highlights" aria-label="Cafe services">
-              <a href="tel:+919061216864" aria-label="Call the cafe about bulk and party orders at 9061216864">
+              <a
+                href="tel:+919061216864"
+                aria-label="Call the cafe about bulk and party orders at 9061216864"
+              >
                 <span className="bulk-service-symbol" aria-hidden="true">
                   <Boxes size={14} />
                 </span>
                 We take bulk &amp; party orders
               </a>
-              <a href="tel:+919061216864" aria-label="Call the cafe about home delivery at 9061216864">
-                <img className="delivery-service-symbol" src="./images/corner-cafe-delivery-symbol.webp" alt="" aria-hidden="true" />
+              <a
+                href="tel:+919061216864"
+                aria-label="Call the cafe about home delivery at 9061216864"
+              >
+                <img
+                  className="delivery-service-symbol"
+                  src="./images/corner-cafe-delivery-symbol.webp"
+                  alt=""
+                  aria-hidden="true"
+                />
                 Home delivery available
               </a>
             </div>
@@ -140,7 +155,11 @@ export function MenuPage({ menu, categories, loading, error, onRetry, onManage }
             </div>
           </div>
           <div className="hero-visual">
-            <div className="hero-carousel" aria-roledescription="carousel" aria-label="Corner Cafe highlights">
+            <div
+              className="hero-carousel"
+              aria-roledescription="carousel"
+              aria-label="Corner Cafe highlights"
+            >
               {HERO_SLIDES.map((slide, index) => (
                 <img
                   key={slide.src}
@@ -152,7 +171,11 @@ export function MenuPage({ menu, categories, loading, error, onRetry, onManage }
                   aria-hidden={heroSlide !== index}
                 />
               ))}
-              <div className="hero-carousel-dots" role="tablist" aria-label="Choose highlight photo">
+              <div
+                className="hero-carousel-dots"
+                role="tablist"
+                aria-label="Choose highlight photo"
+              >
                 {HERO_SLIDES.map((slide, index) => (
                   <button
                     key={slide.src}
@@ -250,10 +273,17 @@ export function MenuPage({ menu, categories, loading, error, onRetry, onManage }
               <div className="menu-grid">
                 {visible.map((item, index) => {
                   const useDirectFallback = Boolean(fallbackDirectImages[item.id]);
-                  const safeImageUrl = resolveOptimizedMenuImageUrl(item.imageUrl, item.imageKey, useDirectFallback);
+                  const safeImageUrl = resolveOptimizedMenuImageUrl(
+                    item.imageUrl,
+                    item.imageKey,
+                    useDirectFallback,
+                  );
                   const hasValidImage = Boolean(safeImageUrl) && !brokenImages[item.id];
                   return (
-                    <article className={`dish-card${!item.available ? ' is-sold-out' : ''}`} key={item.id}>
+                    <article
+                      className={`dish-card${!item.available ? ' is-sold-out' : ''}`}
+                      key={item.id}
+                    >
                       <div className="dish-photo">
                         {hasValidImage ? (
                           <img
@@ -264,7 +294,10 @@ export function MenuPage({ menu, categories, loading, error, onRetry, onManage }
                             decoding="async"
                             fetchPriority={index < 6 ? 'high' : 'auto'}
                             onError={() => {
-                              if (!useDirectFallback && safeImageUrl.startsWith('/api/menu-image')) {
+                              if (
+                                !useDirectFallback &&
+                                safeImageUrl.startsWith('/api/menu-image')
+                              ) {
                                 setFallbackDirectImages((prev) => ({ ...prev, [item.id]: true }));
                               } else {
                                 setBrokenImages((prev) => ({ ...prev, [item.id]: true }));
@@ -289,11 +322,13 @@ export function MenuPage({ menu, categories, loading, error, onRetry, onManage }
                         <div className="dish-bottom">
                           {usesSizePrices(item.category) && item.sizePrices ? (
                             <div className="size-price-list" aria-label="Prices by serving size">
-                              {([
-                                ['Full (F)', item.sizePrices.full],
-                                ['Half (H)', item.sizePrices.half],
-                                ['Quarter (Q)', item.sizePrices.quarter],
-                              ] as const).map(([label, price]) => (
+                              {(
+                                [
+                                  ['Full (F)', item.sizePrices.full],
+                                  ['Half (H)', item.sizePrices.half],
+                                  ['Quarter (Q)', item.sizePrices.quarter],
+                                ] as const
+                              ).map(([label, price]) => (
                                 <span className="size-price-tag" key={label}>
                                   <small>{label}</small>
                                   <strong>{formatMenuPrice(price)}</strong>
@@ -301,7 +336,9 @@ export function MenuPage({ menu, categories, loading, error, onRetry, onManage }
                               ))}
                             </div>
                           ) : (
-                            <strong className={`dish-price${item.price === 0 ? ' price-pending' : ''}`}>
+                            <strong
+                              className={`dish-price${item.price === 0 ? ' price-pending' : ''}`}
+                            >
                               {formatMenuPrice(item.price)}
                             </strong>
                           )}
@@ -330,7 +367,10 @@ export function MenuPage({ menu, categories, loading, error, onRetry, onManage }
             )}
 
             <div className="menu-payment-area">
-              <div className="hero-contact-grid hero-contact-payment" aria-label="Cafe payment details">
+              <div
+                className="hero-contact-grid hero-contact-payment"
+                aria-label="Cafe payment details"
+              >
                 <a
                   className="gpay-contact"
                   href="gpay://upi/pay?pa=329508887008183%40cnrb&amp;pn=Abdul%20Nazir&amp;tn=Corner%20Cafe&amp;cu=INR"
@@ -364,8 +404,8 @@ export function MenuPage({ menu, categories, loading, error, onRetry, onManage }
               <em>Shared with joy.</em>
             </h2>
             <p>
-              At Corner Cafe, the best moments often happen around a table. We keep things simple: good ingredients,
-              recipes worth coming back to, and food made fresh when you order.
+              At Corner Cafe, the best moments often happen around a table. We keep things simple:
+              good ingredients, recipes worth coming back to, and food made fresh when you order.
             </p>
             <a href="#menu">
               See what’s cooking <ArrowRight size={16} />

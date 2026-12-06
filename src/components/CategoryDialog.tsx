@@ -82,7 +82,11 @@ export function CategoryDialog({ category, categories, defaultOrder, onClose, on
           <div>
             <span className="eyebrow">MENU ORGANIZER</span>
             <h2 id="category-dialog-title">{category ? 'Edit category' : 'Create a category'}</h2>
-            <p>{category ? 'Update the category details and menu position.' : 'Add a category for your dishes.'}</p>
+            <p>
+              {category
+                ? 'Update the category details and menu position.'
+                : 'Add a category for your dishes.'}
+            </p>
           </div>
           <button
             className="icon-button"
@@ -150,7 +154,11 @@ export function CategoryDialog({ category, categories, defaultOrder, onClose, on
             </label>
           </div>
 
-          {error && <p className="category-error" role="alert">{error}</p>}
+          {error && (
+            <p className="category-error" role="alert">
+              {error}
+            </p>
+          )}
 
           <div className="dialog-actions">
             <button className="button-secondary" type="button" onClick={onClose} disabled={busy}>

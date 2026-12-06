@@ -16,7 +16,9 @@ export default async function handler(request) {
     return new Response('Invalid image key', { status: 400 });
   }
 
-  const baseUrl = (process.env.VITE_INSFORGE_URL || 'https://i5me9tks.us-east.insforge.app').replace(/\/+$/, '');
+  const baseUrl = (
+    process.env.VITE_INSFORGE_URL || 'https://i5me9tks.us-east.insforge.app'
+  ).replace(/\/+$/, '');
   const upstreamUrl = `${baseUrl}/api/storage/buckets/menu-images/objects/${encodeURIComponent(key)}`;
 
   try {
@@ -29,15 +31,22 @@ export default async function handler(request) {
       return new Response('Image not found', { status: upstream.status === 404 ? 404 : 502 });
     }
 
-    const contentType = upstream.headers.get('content-type')?.split(';')[0].trim().toLowerCase() ?? '';
+    const contentType =
+      upstream.headers.get('content-type')?.split(';')[0].trim().toLowerCase() ?? '';
     if (!ALLOWED_IMAGE_TYPES.has(contentType)) {
       return new Response('Unsupported image format', { status: 415 });
     }
 
     const headers = new Headers();
     headers.set('Content-Type', contentType);
-    headers.set('Cache-Control', 'public, max-age=86400, s-maxage=31536000, stale-while-revalidate=86400');
-    headers.set('Vercel-CDN-Cache-Control', 'public, s-maxage=31536000, stale-while-revalidate=86400');
+    headers.set(
+      'Cache-Control',
+      'public, max-age=86400, s-maxage=31536000, stale-while-revalidate=86400',
+    );
+    headers.set(
+      'Vercel-CDN-Cache-Control',
+      'public, s-maxage=31536000, stale-while-revalidate=86400',
+    );
     headers.set('X-Content-Type-Options', 'nosniff');
 
     const contentLength = upstream.headers.get('content-length');

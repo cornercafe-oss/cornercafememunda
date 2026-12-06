@@ -7,7 +7,12 @@ import { ConfirmDialog } from './components/ConfirmDialog';
 import { MenuItemDialog } from './components/MenuItemDialog';
 import { Toast } from './components/Toast';
 import { isAuthExpiredError, toSafeAdminError } from './lib/security';
-import { restoreAdminSession, signInAdmin, signOutAdmin, type AdminUser } from './services/authService';
+import {
+  restoreAdminSession,
+  signInAdmin,
+  signOutAdmin,
+  type AdminUser,
+} from './services/authService';
 import {
   createCategory,
   deleteCategory,
@@ -35,17 +40,25 @@ export default function App() {
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
 
-  const [view, setView] = useState<'customer' | 'admin'>(() => (isAdminPath() ? 'admin' : 'customer'));
+  const [view, setView] = useState<'customer' | 'admin'>(() =>
+    isAdminPath() ? 'admin' : 'customer',
+  );
   const [adminUser, setAdminUser] = useState<AdminUser | null>(null);
   const [authReady, setAuthReady] = useState(false);
   const [loginOpen, setLoginOpen] = useState(false);
 
   const [editingDish, setEditingDish] = useState<MenuItem | null | undefined>(undefined);
-  const [editingCategory, setEditingCategory] = useState<MenuCategory | null | undefined>(undefined);
+  const [editingCategory, setEditingCategory] = useState<MenuCategory | null | undefined>(
+    undefined,
+  );
   const [confirmState, setConfirmState] = useState<{
     title: string;
     description: string;
-    actions: { label: string; tone: 'secondary' | 'danger' | 'primary'; run: () => Promise<void> }[];
+    actions: {
+      label: string;
+      tone: 'secondary' | 'danger' | 'primary';
+      run: () => Promise<void>;
+    }[];
   } | null>(null);
 
   const [pendingToggleIds, setPendingToggleIds] = useState<Record<string, boolean>>({});
@@ -283,7 +296,9 @@ export default function App() {
   };
 
   const handleRemoveDish = (target: MenuItem) => {
-    const toggleActiveLabel = target.isActive ? 'Deactivate (hide from menu)' : 'Reactivate on menu';
+    const toggleActiveLabel = target.isActive
+      ? 'Deactivate (hide from menu)'
+      : 'Reactivate on menu';
     setConfirmState({
       title: `Manage "${target.name}"`,
       description: target.isActive
@@ -296,7 +311,11 @@ export default function App() {
           run: async () => {
             await setMenuItemActive(target.id, !target.isActive);
             await refreshCatalog({ includeInactive: true });
-            notify(target.isActive ? `${target.name} hidden from customer menu.` : `${target.name} restored to customer menu.`);
+            notify(
+              target.isActive
+                ? `${target.name} hidden from customer menu.`
+                : `${target.name} restored to customer menu.`,
+            );
           },
         },
         {

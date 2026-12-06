@@ -41,7 +41,9 @@ const OWNER_USERNAME_ALIASES: Record<string, string> = {
 
 export async function signInAdmin(identifier: string, password: string): Promise<AdminUser> {
   if (!isInsForgeConfigured()) {
-    throw new Error('InsForge is not configured. Add VITE_INSFORGE_URL and VITE_INSFORGE_ANON_KEY.');
+    throw new Error(
+      'InsForge is not configured. Add VITE_INSFORGE_URL and VITE_INSFORGE_ANON_KEY.',
+    );
   }
 
   const trimmed = identifier.trim().toLowerCase();

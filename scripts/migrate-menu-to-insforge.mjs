@@ -61,7 +61,9 @@ async function main() {
     .limit(500);
 
   if (existingError) throw new Error(`Existing items lookup failed: ${existingError.message}`);
-  const existingBySlug = new Map((existingItems ?? []).filter((r) => r.slug).map((r) => [r.slug, r]));
+  const existingBySlug = new Map(
+    (existingItems ?? []).filter((r) => r.slug).map((r) => [r.slug, r]),
+  );
 
   const report = {
     totalCategoriesMigrated: categoryPayloads.length,
@@ -98,10 +100,20 @@ async function main() {
         fileBuffer = await fs.readFile(localImagePath);
         report.totalImagesIdentified += 1;
       } else {
-        report.missingOrUnmatchedImages.push({ id: dish.id, name: dish.name, path: localImagePath, reason: 'Empty file' });
+        report.missingOrUnmatchedImages.push({
+          id: dish.id,
+          name: dish.name,
+          path: localImagePath,
+          reason: 'Empty file',
+        });
       }
     } catch {
-      report.missingOrUnmatchedImages.push({ id: dish.id, name: dish.name, path: localImagePath, reason: 'File not found' });
+      report.missingOrUnmatchedImages.push({
+        id: dish.id,
+        name: dish.name,
+        path: localImagePath,
+        reason: 'File not found',
+      });
     }
 
     if (fileBuffer) {

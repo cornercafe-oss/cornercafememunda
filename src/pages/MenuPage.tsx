@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { ArrowDown, ArrowRight, Leaf, Search, SlidersHorizontal, UtensilsCrossed, X } from 'lucide-react';
+import { ArrowDown, ArrowRight, Coffee, Leaf, Search, SlidersHorizontal, UtensilsCrossed, X } from 'lucide-react';
 import { Brand } from '../components/Brand';
 import storefrontImage from '../assets/corner-cafe-storefront-premium.webp?inline';
 import { formatMenuPrice } from '../lib/formatPrice';
@@ -47,7 +47,7 @@ export function MenuPage({ menu, onManage }: Props) {
             </div>
           ) : <div className="empty-menu"><span><Search size={21} /></span><h3>No dishes found</h3><p>Try another search or pick a different category.</p><button onClick={() => { setQuery(''); setCategory('All dishes'); }}>Clear filters <ArrowRight size={15} /></button></div>}
         </div></section>
-        <section className="story-section wrap" id="story"><div className="story-mark"><span>✳</span></div><div className="story-copy"><div className="eyebrow">A GOOD MEAL STARTS HERE</div><h2>Made with care.<br /><em>Shared with joy.</em></h2><p>At Corner Cafe, the best moments often happen around a table. We keep things simple: good ingredients, recipes worth coming back to, and food made fresh when you order.</p><a href="#menu">See what’s cooking <ArrowRight size={16} /></a></div><div className="story-photo"><img src={storefrontImage} alt="The Corner Cafe storefront, warmly lit in the evening" loading="lazy" /></div></section>
+        <section className="story-section wrap" id="story"><div className="story-mark"><span><Coffee size={18} strokeWidth={1.8} aria-hidden="true" /></span></div><div className="story-copy"><div className="eyebrow">A GOOD MEAL STARTS HERE</div><h2>Made with care.<br /><em>Shared with joy.</em></h2><p>At Corner Cafe, the best moments often happen around a table. We keep things simple: good ingredients, recipes worth coming back to, and food made fresh when you order.</p><a href="#menu">See what’s cooking <ArrowRight size={16} /></a></div><div className="story-photo"><img src={storefrontImage} alt="The Corner Cafe storefront, warmly lit in the evening" loading="lazy" /></div></section>
       </main>
       <footer className="site-footer"><div className="wrap footer-inner"><span>Good food. Good mood. © {new Date().getFullYear()} Corner Cafe.</span><a href="#top">Back to top ↑</a></div></footer>
     </div>

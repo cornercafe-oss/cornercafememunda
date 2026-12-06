@@ -449,3 +449,4 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
 .hero-carousel-dots{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);z-index:2;display:flex;align-items:center;gap:6px;padding:5px 9px;border-radius:999px;background:rgba(23,25,28,.55);backdrop-filter:blur(4px)}
 .hero-carousel-dot{width:7px;height:7px;padding:0;border:0;border-radius:50%;background:rgba(255,255,255,.48);transition:background .2s,transform .2s}
 .hero-carousel-dot.is-active{background:var(--brand-yellow);transform:scale(1.2)}
+.menu-grid{align-items:start}

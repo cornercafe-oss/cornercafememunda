@@ -185,15 +185,15 @@ export function MenuPage({
               </a>
             </div>
             <div className="hero-cta-stack">
-              <a className="hero-call-button" href="tel:+919061216864">
-                <PhoneCall size={17} aria-hidden="true" />
-                <span>Call Now</span>
-                <strong>9061216864</strong>
-              </a>
               <a className="hero-call-button" href="tel:+919061211964">
                 <PhoneCall size={17} aria-hidden="true" />
                 <span>Call Now</span>
                 <strong>9061211964</strong>
+              </a>
+              <a className="hero-call-button" href="tel:+919061216864">
+                <PhoneCall size={17} aria-hidden="true" />
+                <span>Call Now</span>
+                <strong>9061216864</strong>
               </a>
             </div>
           </div>

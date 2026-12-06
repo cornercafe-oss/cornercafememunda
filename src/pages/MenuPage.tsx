@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import {
   AlertCircle,
   ArrowRight,
@@ -26,11 +26,36 @@ type Props = {
   onManage: () => void;
 };
 
+const HERO_SLIDES = [
+  {
+    src: './images/corner-cafe-hero-storefront.webp',
+    alt: 'Corner Cafe storefront illuminated at night',
+  },
+  {
+    src: './images/corner-cafe-hero-shawarma.webp',
+    alt: 'Freshly roasted chicken shawarma spit at Corner Cafe',
+  },
+  {
+    src: './images/corner-cafe-hero-alfaham-grill.webp',
+    alt: 'Charcoal-grilled Al Faham cooking over hot embers at Corner Cafe',
+  },
+] as const;
+
 export function MenuPage({ menu, categories, loading, error, onRetry, onManage }: Props) {
+  const [heroSlide, setHeroSlide] = useState(0);
   const [selectedCategory, setSelectedCategory] = useState('All dishes');
   const [query, setQuery] = useState('');
   const [fallbackDirectImages, setFallbackDirectImages] = useState<Record<string, boolean>>({});
   const [brokenImages, setBrokenImages] = useState<Record<string, boolean>>({});
+
+  useEffect(() => {
+    const timer = window.setInterval(() => {
+      if (!document.hidden) {
+        setHeroSlide((current) => (current + 1) % HERO_SLIDES.length);
+      }
+    }, 3000);
+    return () => window.clearInterval(timer);
+  }, [heroSlide]);
 
   const activeItems = useMemo(() => menu.filter((item) => item.isActive), [menu]);
 
@@ -103,11 +128,32 @@ export function MenuPage({ menu, categories, loading, error, onRetry, onManage }
             </div>
           </div>
           <div className="hero-visual">
-            <img
-              className="hero-storefront-photo"
-              src="./images/corner-cafe-storefront-hero.webp"
-              alt="Corner Cafe storefront illuminated at night"
-            />
+            <div className="hero-carousel" aria-roledescription="carousel" aria-label="Corner Cafe highlights">
+              {HERO_SLIDES.map((slide, index) => (
+                <img
+                  key={slide.src}
+                  className={`hero-storefront-photo hero-carousel-slide${heroSlide === index ? ' is-active' : ''}`}
+                  src={slide.src}
+                  alt={slide.alt}
+                  decoding="async"
+                  fetchPriority={index === 0 ? 'high' : 'low'}
+                  aria-hidden={heroSlide !== index}
+                />
+              ))}
+              <div className="hero-carousel-dots" role="tablist" aria-label="Choose highlight photo">
+                {HERO_SLIDES.map((slide, index) => (
+                  <button
+                    key={slide.src}
+                    type="button"
+                    role="tab"
+                    aria-selected={heroSlide === index}
+                    aria-label={`Show photo ${index + 1} of ${HERO_SLIDES.length}`}
+                    className={`hero-carousel-dot${heroSlide === index ? ' is-active' : ''}`}
+                    onClick={() => setHeroSlide(index)}
+                  />
+                ))}
+              </div>
+            </div>
           </div>
         </section>
 

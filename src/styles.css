@@ -378,6 +378,10 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
 .menu-payment-area .hero-contact-grid{width:min(100%,340px);max-width:none;margin-top:0}
 .menu-payment-area .hero-contact-payment{grid-template-columns:minmax(0,1fr)}
 .menu-payment-area .gpay-contact{min-height:64px;padding:12px 14px;border-radius:12px;box-shadow:0 6px 18px rgba(109,83,14,.1)}
+.delivery-service-symbol{width:27px;height:27px;flex:none;object-fit:cover;border:1px solid #e6c52e;border-radius:50%;background:#111;box-shadow:0 1px 3px rgba(30,25,10,.15)}
+.story-section{grid-template-columns:38px minmax(0,1fr);gap:35px}
+@media(max-width:720px){.story-section{grid-template-columns:38px minmax(0,1fr);gap:16px}}
+@media(max-width:430px){.hero-service-highlights a{gap:4px;padding-inline:4px;font-size:9px;white-space:nowrap}.hero-service-highlights a>svg{width:12px;height:12px}.delivery-service-symbol{width:23px;height:23px}}
 @media(max-width:720px){.hero-visual{padding:0;margin-top:6px}}
 .admin-title-actions{display:flex;align-items:center;gap:8px}
 .add-category-button{border-color:#e5e8df;background:#fff;color:#455243}

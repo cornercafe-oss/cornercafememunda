@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { ArrowRight, Boxes, Coffee, Leaf, PhoneCall, Search, SlidersHorizontal, Truck, UtensilsCrossed, X } from 'lucide-react';
+import { ArrowRight, Boxes, Coffee, Leaf, PhoneCall, Search, SlidersHorizontal, UtensilsCrossed, X } from 'lucide-react';
 import { Brand } from '../components/Brand';
 import { formatMenuPrice } from '../lib/formatPrice';
 import type { MenuItem } from '../types';
@@ -35,7 +35,7 @@ export function MenuPage({ menu, onManage }: Props) {
       <main>
         <section className="hero-section wrap">
           <div className="hero-copy">
-            <div className="hero-service-highlights" aria-label="Cafe services"><a href="tel:+919061216864" aria-label="Call the cafe about bulk and party orders at 9061216864"><Boxes size={14} aria-hidden="true" />Bulk &amp; party orders</a><a href="tel:+919061216864" aria-label="Call the cafe about home delivery at 9061216864"><Truck size={14} aria-hidden="true" />Home delivery available</a></div>
+            <div className="hero-service-highlights" aria-label="Cafe services"><a href="tel:+919061216864" aria-label="Call the cafe about bulk and party orders at 9061216864"><Boxes size={14} aria-hidden="true" />We take bulk &amp; party orders</a><a href="tel:+919061216864" aria-label="Call the cafe about home delivery at 9061216864"><img className="delivery-service-symbol" src="./images/corner-cafe-delivery-symbol.webp" alt="" aria-hidden="true" />Home delivery available</a></div>
             <div className="hero-cta-stack">
               <a className="hero-call-button" href="tel:+919061216864"><PhoneCall size={17} aria-hidden="true" /><span>Call Now</span><strong>9061216864</strong></a>
               <a className="hero-call-button hero-menu-button" href="#menu"><UtensilsCrossed size={17} aria-hidden="true" /><span>Click to see our menu</span></a>
@@ -61,7 +61,7 @@ export function MenuPage({ menu, onManage }: Props) {
           ) : <div className="empty-menu"><span><Search size={21} /></span><h3>No dishes found</h3><p>Try another search or pick a different category.</p><button onClick={() => { setQuery(''); setCategory('All dishes'); }}>Clear filters <ArrowRight size={15} /></button></div>}
           <div className="menu-payment-area"><div className="hero-contact-grid hero-contact-payment" aria-label="Cafe payment details"><a className="gpay-contact" href="gpay://upi/pay?pa=329508887008183%40cnrb&amp;pn=Abdul%20Nazir&amp;tn=Corner%20Cafe&amp;cu=INR" aria-label="Pay Abdul Nazir with Google Pay" title="Open Google Pay"><span className="gpay-mark" aria-hidden="true"><span>G</span></span><span className="gpay-contact-copy"><span>GPay</span><strong>9061216864</strong></span></a></div></div>
         </div></section>
-        <section className="story-section wrap" id="story"><div className="story-mark"><span><Coffee size={18} strokeWidth={1.8} aria-hidden="true" /></span></div><div className="story-copy"><div className="eyebrow">A GOOD MEAL STARTS HERE</div><h2>Made with care.<br /><em>Shared with joy.</em></h2><p>At Corner Cafe, the best moments often happen around a table. We keep things simple: good ingredients, recipes worth coming back to, and food made fresh when you order.</p><a href="#menu">See what’s cooking <ArrowRight size={16} /></a></div><div className="story-photo"><img src="./images/corner-cafe-storefront-provided.webp" alt="Corner Cafe storefront at night with illuminated signage" loading="lazy" /></div></section>
+        <section className="story-section wrap" id="story"><div className="story-mark"><span><Coffee size={18} strokeWidth={1.8} aria-hidden="true" /></span></div><div className="story-copy"><div className="eyebrow">A GOOD MEAL STARTS HERE</div><h2>Made with care.<br /><em>Shared with joy.</em></h2><p>At Corner Cafe, the best moments often happen around a table. We keep things simple: good ingredients, recipes worth coming back to, and food made fresh when you order.</p><a href="#menu">See what’s cooking <ArrowRight size={16} /></a></div></section>
       </main>
       <footer className="site-footer"><div className="wrap footer-inner"><span>Good food. Good mood. © {new Date().getFullYear()} Corner Cafe.</span><div className="footer-actions"><button className="button-manage footer-manage" onClick={onManage}><SlidersHorizontal size={14} />Manage menu</button><a href="#top">Back to top ↑</a></div></div></footer>
     </div>

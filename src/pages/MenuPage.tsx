@@ -28,8 +28,12 @@ type Props = {
 
 const HERO_SLIDES = [
   {
-    src: './images/corner-cafe-hero-storefront.webp',
+    src: './images/corner-cafe-storefront-hero.webp',
     alt: 'Corner Cafe storefront illuminated at night',
+  },
+  {
+    src: './images/corner-cafe-hero-storefront.webp',
+    alt: 'Corner Cafe exterior view at night',
   },
   {
     src: './images/corner-cafe-hero-shawarma.webp',

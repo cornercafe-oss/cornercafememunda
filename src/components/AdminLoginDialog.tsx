@@ -57,15 +57,15 @@ export function AdminLoginDialog({ onClose, onLogin }: Props) {
 
         <form onSubmit={submit}>
           <label className="field-label">
-            Owner email
+            Username or email
             <span className="login-input">
               <Mail size={16} />
               <input
                 autoFocus
-                type="email"
-                autoComplete="email"
+                type="text"
+                autoComplete="username"
                 required
-                placeholder="cornercafememunda@gmail.com"
+                placeholder="cornercafe"
                 value={email}
                 onChange={(event) => setEmail(event.target.value)}
                 disabled={busy}

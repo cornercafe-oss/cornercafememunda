@@ -35,14 +35,19 @@ export async function restoreAdminSession(): Promise<AdminUser | null> {
   return { id: user.id, email: user.email };
 }
 
-export async function signInAdmin(email: string, password: string): Promise<AdminUser> {
+const OWNER_USERNAME_ALIASES: Record<string, string> = {
+  cornercafe: 'cornercafememunda@gmail.com',
+};
+
+export async function signInAdmin(identifier: string, password: string): Promise<AdminUser> {
   if (!isInsForgeConfigured()) {
     throw new Error('InsForge is not configured. Add VITE_INSFORGE_URL and VITE_INSFORGE_ANON_KEY.');
   }
 
-  const normalizedEmail = email.trim().toLowerCase();
+  const trimmed = identifier.trim().toLowerCase();
+  const normalizedEmail = OWNER_USERNAME_ALIASES[trimmed] ?? trimmed;
   if (!normalizedEmail || !password) {
-    throw new Error('Enter both your email and password.');
+    throw new Error('Enter both your username and password.');
   }
 
   const { data, error } = await insforge.auth.signInWithPassword({
@@ -55,7 +60,7 @@ export async function signInAdmin(email: string, password: string): Promise<Admi
     if (status === 403) {
       throw new Error('Please verify your email address in InsForge before signing in.');
     }
-    throw new Error('Invalid email or password.');
+    throw new Error('Invalid username or password.');
   }
 
   const user = data?.user;

@@ -35,7 +35,7 @@ export function MenuPage({ menu, onManage }: Props) {
       <main>
         <section className="hero-section wrap">
           <div className="hero-copy">
-            <div className="hero-service-highlights" aria-label="Cafe services"><a href="tel:+919061216864" aria-label="Call the cafe about bulk and party orders at 9061216864"><Boxes size={14} aria-hidden="true" />We take bulk &amp; party orders</a><a href="tel:+919061216864" aria-label="Call the cafe about home delivery at 9061216864"><img className="delivery-service-symbol" src="./images/corner-cafe-delivery-symbol.webp" alt="" aria-hidden="true" />Home delivery available</a></div>
+            <div className="hero-service-highlights" aria-label="Cafe services"><a href="tel:+919061216864" aria-label="Call the cafe about bulk and party orders at 9061216864"><span className="bulk-service-symbol" aria-hidden="true"><Boxes size={14} /></span>We take bulk &amp; party orders</a><a href="tel:+919061216864" aria-label="Call the cafe about home delivery at 9061216864"><img className="delivery-service-symbol" src="./images/corner-cafe-delivery-symbol.webp" alt="" aria-hidden="true" />Home delivery available</a></div>
             <div className="hero-cta-stack">
               <a className="hero-call-button" href="tel:+919061216864"><PhoneCall size={17} aria-hidden="true" /><span>Call Now</span><strong>9061216864</strong></a>
               <a className="hero-call-button hero-menu-button" href="#menu"><UtensilsCrossed size={17} aria-hidden="true" /><span>Click to see our menu</span></a>

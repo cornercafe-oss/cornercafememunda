@@ -41,13 +41,13 @@ export function MenuPage({ menu, onManage }: Props) {
               <a className="hero-call-button hero-menu-button" href="#menu"><UtensilsCrossed size={17} aria-hidden="true" /><span>Click to see our menu</span></a>
             </div>
             <div className="hero-contact-grid hero-contact-payment" aria-label="Cafe payment details">
-              <div className="gpay-contact"><span className="gpay-mark" aria-hidden="true"><span>G</span></span><span className="gpay-contact-copy"><span>GPay</span><strong>9061216864</strong></span></div>
+              <a className="gpay-contact" href="gpay://upi/pay?pa=329508887008183%40cnrb&amp;pn=Abdul%20Nazir&amp;tn=Corner%20Cafe&amp;cu=INR" aria-label="Pay Abdul Nazir with Google Pay" title="Open Google Pay"><span className="gpay-mark" aria-hidden="true"><span>G</span></span><span className="gpay-contact-copy"><span>GPay</span><strong>9061216864</strong></span></a>
             </div>
           </div>
-          <div className="hero-visual"><img src="./images/corner-cafe-hero-food.webp" alt="Al Faham with porotta and mayonnaise, alongside shawarma and masala shawaya" /><div className="hero-stamp"><span>MADE WITH</span><strong>♥</strong><span>CARE, ALWAYS</span></div></div>
+          <div className="hero-visual"><img className="hero-storefront-photo" src="./images/corner-cafe-storefront-hero.webp" alt="Corner Cafe storefront illuminated at night" /></div>
         </section>
         <section className="menu-section" id="menu"><div className="wrap">
-          <div className="section-heading"><div><div className="eyebrow">FRESH FROM OUR KITCHEN</div><h2>What sounds good <span className="green-dot">today?</span></h2><p>Take a look around. Your next favourite might be right here.</p></div><div className="menu-count"><span className="count-icon"><UtensilsCrossed size={17} /></span><span><b>{available.length} fresh favourites</b><small>Made to order, just for you</small></span></div></div>
+          <div className="section-heading"><div><h2>Explore our Delicious Dishes</h2></div><div className="menu-count"><span className="count-icon"><UtensilsCrossed size={17} /></span><span><b>{available.length} fresh favourites</b><small>Made to order, just for you</small></span></div></div>
           <div className="menu-controls"><div className="category-list" role="group" aria-label="Filter by category">{categories.map((name) => <button key={name} className={`category-pill${category === name ? ' active' : ''}`} onClick={() => setCategory(name)} aria-pressed={category === name}>{name}</button>)}</div><label className="search-field" id="menu-search"><Search size={17} /><input type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search dishes" aria-label="Search dishes by name, category or description" autoComplete="off" />{query && <button className="search-clear" type="button" onClick={() => setQuery('')} aria-label="Clear dish search"><X size={15} /></button>}</label></div>
           {visible.length ? (
             <div className="menu-grid">

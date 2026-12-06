@@ -4,6 +4,7 @@ import { MenuPage } from './pages/MenuPage';
 import { AdminLoginDialog } from './components/AdminLoginDialog';
 import { CategoryDialog } from './components/CategoryDialog';
 import { ConfirmDialog } from './components/ConfirmDialog';
+import { HeroSlideDialog } from './components/HeroSlideDialog';
 import { MenuItemDialog } from './components/MenuItemDialog';
 import { Toast } from './components/Toast';
 import { isAuthExpiredError, toSafeAdminError } from './lib/security';
@@ -20,6 +21,13 @@ import {
   updateCategory,
 } from './services/categoryService';
 import {
+  createHeroSlide,
+  deleteHeroSlide,
+  fetchHeroSlides,
+  setHeroSlideActive,
+  updateHeroSlide,
+} from './services/heroSlideService';
+import {
   createMenuItem,
   deleteMenuItem,
   fetchCatalog,
@@ -28,7 +36,14 @@ import {
   subscribeToMenuChanges,
   updateMenuItem,
 } from './services/menuService';
-import type { CategoryDraft, MenuCategory, MenuItem, MenuItemDraft } from './types';
+import type {
+  CategoryDraft,
+  HeroSlide,
+  HeroSlideDraft,
+  MenuCategory,
+  MenuItem,
+  MenuItemDraft,
+} from './types';
 
 function isAdminPath(): boolean {
   return typeof window !== 'undefined' && window.location.pathname.replace(/\/+$/, '') === '/admin';
@@ -37,6 +52,7 @@ function isAdminPath(): boolean {
 export default function App() {
   const [menu, setMenu] = useState<MenuItem[]>([]);
   const [categories, setCategories] = useState<MenuCategory[]>([]);
+  const [heroSlides, setHeroSlides] = useState<HeroSlide[]>([]);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
 
@@ -51,6 +67,7 @@ export default function App() {
   const [editingCategory, setEditingCategory] = useState<MenuCategory | null | undefined>(
     undefined,
   );
+  const [editingHeroSlide, setEditingHeroSlide] = useState<HeroSlide | null | undefined>(undefined);
   const [confirmState, setConfirmState] = useState<{
     title: string;
     description: string;
@@ -63,10 +80,11 @@ export default function App() {
 
   const [pendingToggleIds, setPendingToggleIds] = useState<Record<string, boolean>>({});
   const [pendingCategoryIds, setPendingCategoryIds] = useState<Record<string, boolean>>({});
+  const [pendingHeroIds, setPendingHeroIds] = useState<Record<string, boolean>>({});
 
   const [toast, setToast] = useState('');
   const [toastError, setToastError] = useState(false);
-  const activeModalRef = useRef<'dish' | 'category' | 'confirm' | 'login' | null>(null);
+  const activeModalRef = useRef<'dish' | 'category' | 'hero' | 'confirm' | 'login' | null>(null);
 
   const notify = useCallback((message: string, error = false) => {
     setToast(message);
@@ -74,20 +92,26 @@ export default function App() {
     window.setTimeout(() => setToast(''), 3200);
   }, []);
 
-  const pushModalHistory = useCallback((modal: 'dish' | 'category' | 'confirm' | 'login') => {
-    if (window.location.protocol === 'file:') return;
-    if (activeModalRef.current === modal) return;
-    activeModalRef.current = modal;
-    window.history.pushState({ ...window.history.state, modal }, '', window.location.href);
-  }, []);
+  const pushModalHistory = useCallback(
+    (modal: 'dish' | 'category' | 'hero' | 'confirm' | 'login') => {
+      if (window.location.protocol === 'file:') return;
+      if (activeModalRef.current === modal) return;
+      activeModalRef.current = modal;
+      window.history.pushState({ ...window.history.state, modal }, '', window.location.href);
+    },
+    [],
+  );
 
-  const popModalHistory = useCallback((modal: 'dish' | 'category' | 'confirm' | 'login') => {
-    if (window.location.protocol === 'file:') return;
-    if (activeModalRef.current === modal) {
-      activeModalRef.current = null;
-      window.history.back();
-    }
-  }, []);
+  const popModalHistory = useCallback(
+    (modal: 'dish' | 'category' | 'hero' | 'confirm' | 'login') => {
+      if (window.location.protocol === 'file:') return;
+      if (activeModalRef.current === modal) {
+        activeModalRef.current = null;
+        window.history.back();
+      }
+    },
+    [],
+  );
 
   const navigateTo = useCallback((nextView: 'customer' | 'admin') => {
     setView(nextView);
@@ -105,6 +129,7 @@ export default function App() {
         setConfirmState(null);
         setEditingDish(undefined);
         setEditingCategory(undefined);
+        setEditingHeroSlide(undefined);
         setLoginOpen(false);
         if (openModal === 'login' && !adminUser && isAdminPath()) {
           navigateTo('customer');
@@ -162,9 +187,13 @@ export default function App() {
         setLoadError(null);
       }
       try {
-        const result = await fetchCatalog({ includeInactive: options.includeInactive });
+        const [result, slides] = await Promise.all([
+          fetchCatalog({ includeInactive: options.includeInactive }),
+          fetchHeroSlides({ includeInactive: options.includeInactive }),
+        ]);
         setCategories(result.categories);
         setMenu(result.menu);
+        setHeroSlides(slides);
         setLoadError(null);
       } catch {
         setLoadError('Unable to load the menu right now. Please try again in a moment.');
@@ -237,6 +266,16 @@ export default function App() {
   const closeCategoryDialog = () => {
     setEditingCategory(undefined);
     popModalHistory('category');
+  };
+
+  const openHeroDialog = (slide: HeroSlide | null) => {
+    setEditingHeroSlide(slide);
+    pushModalHistory('hero');
+  };
+
+  const closeHeroDialog = () => {
+    setEditingHeroSlide(undefined);
+    popModalHistory('hero');
   };
 
   const closeConfirmDialog = () => {
@@ -411,6 +450,78 @@ export default function App() {
     pushModalHistory('confirm');
   };
 
+  const handleSaveHeroSlide = async (draft: HeroSlideDraft) => {
+    if (editingHeroSlide) {
+      await updateHeroSlide(editingHeroSlide, draft);
+      notify('Banner updated.');
+    } else {
+      await createHeroSlide(draft);
+      notify('Offer banner added to homepage slideshow.');
+    }
+    closeHeroDialog();
+    await refreshCatalog({ includeInactive: true });
+  };
+
+  const handleToggleHeroActive = async (slide: HeroSlide) => {
+    if (pendingHeroIds[slide.id]) return;
+    setPendingHeroIds((prev) => ({ ...prev, [slide.id]: true }));
+    try {
+      await setHeroSlideActive(slide.id, !slide.isActive);
+      await refreshCatalog({ includeInactive: true });
+      notify(
+        !slide.isActive
+          ? `${slide.title} is now visible on the homepage.`
+          : `${slide.title} hidden from the homepage.`,
+      );
+    } catch (reason) {
+      if (isAuthExpiredError(reason)) {
+        setAdminUser(null);
+        setLoginOpen(true);
+        pushModalHistory('login');
+      }
+      notify(toSafeAdminError(reason, 'Could not update banner.'), true);
+    } finally {
+      setPendingHeroIds((prev) => {
+        const next = { ...prev };
+        delete next[slide.id];
+        return next;
+      });
+    }
+  };
+
+  const handleDeleteHeroSlide = (slide: HeroSlide) => {
+    setConfirmState({
+      title: `Remove "${slide.title}"?`,
+      description:
+        'You can hide this banner temporarily and bring it back later, or permanently delete it and its uploaded photo.',
+      actions: [
+        ...(slide.isActive
+          ? [
+              {
+                label: 'Hide banner',
+                tone: 'secondary' as const,
+                run: async () => {
+                  await setHeroSlideActive(slide.id, false);
+                  await refreshCatalog({ includeInactive: true });
+                  notify(`${slide.title} hidden from homepage.`);
+                },
+              },
+            ]
+          : []),
+        {
+          label: 'Delete permanently',
+          tone: 'danger' as const,
+          run: async () => {
+            await deleteHeroSlide(slide);
+            await refreshCatalog({ includeInactive: true });
+            notify(`${slide.title} permanently deleted.`);
+          },
+        },
+      ],
+    });
+    pushModalHistory('confirm');
+  };
+
   const showAdminDashboard = view === 'admin' && Boolean(adminUser);
 
   return (
@@ -419,8 +530,10 @@ export default function App() {
         <AdminPage
           menu={menu}
           categories={categories}
+          heroSlides={heroSlides}
           pendingToggleIds={pendingToggleIds}
           pendingCategoryIds={pendingCategoryIds}
+          pendingHeroIds={pendingHeroIds}
           onBack={() => navigateTo('customer')}
           onSignOut={handleAdminLogout}
           onAddDish={() => openDishDialog(null)}
@@ -431,11 +544,16 @@ export default function App() {
           onEditCategory={openCategoryDialog}
           onToggleCategoryActive={handleToggleCategoryActive}
           onDeleteCategory={handleDeleteCategory}
+          onAddHeroSlide={() => openHeroDialog(null)}
+          onEditHeroSlide={openHeroDialog}
+          onToggleHeroActive={handleToggleHeroActive}
+          onDeleteHeroSlide={handleDeleteHeroSlide}
         />
       ) : (
         <MenuPage
           menu={menu}
           categories={categories}
+          heroSlides={heroSlides}
           loading={loading}
           error={loadError}
           onRetry={() => void refreshCatalog({ showLoading: true, includeInactive: false })}
@@ -460,6 +578,15 @@ export default function App() {
           defaultOrder={categories.length}
           onClose={closeCategoryDialog}
           onSave={handleSaveCategory}
+        />
+      )}
+
+      {showAdminDashboard && editingHeroSlide !== undefined && (
+        <HeroSlideDialog
+          slide={editingHeroSlide}
+          defaultOrder={heroSlides.length}
+          onClose={closeHeroDialog}
+          onSave={handleSaveHeroSlide}
         />
       )}
 

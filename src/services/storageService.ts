@@ -120,13 +120,16 @@ export async function validateMenuImageContent(file: File): Promise<DetectedForm
   return detected;
 }
 
-export async function uploadMenuImage(file: File): Promise<{ url: string; key: string }> {
+export async function uploadMenuImage(
+  file: File,
+  folder: 'items' | 'hero' = 'items',
+): Promise<{ url: string; key: string }> {
   const detected = await validateMenuImageContent(file);
 
   const uuid =
     globalThis.crypto?.randomUUID?.() ??
     `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
-  const objectKey = `items/${uuid}.${detected.ext}`;
+  const objectKey = `${folder}/${uuid}.${detected.ext}`;
 
   const normalizedFile =
     file.type === detected.mime

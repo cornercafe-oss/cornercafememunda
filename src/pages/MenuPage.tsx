@@ -15,59 +15,66 @@ import { Brand } from '../components/Brand';
 import { formatMenuPrice } from '../lib/formatPrice';
 import { usesSizePrices } from '../lib/menuPricing';
 import { resolveOptimizedMenuImageUrl } from '../lib/security';
-import type { MenuCategory, MenuItem } from '../types';
+import type { HeroSlide, MenuCategory, MenuItem } from '../types';
 
 type Props = {
   menu: MenuItem[];
   categories: MenuCategory[];
+  heroSlides: HeroSlide[];
   loading: boolean;
   error: string | null;
   onRetry: () => void;
   onManage: () => void;
 };
 
-const HERO_SLIDES = [
-  {
-    src: './images/corner-cafe-storefront-hero.webp',
-    alt: 'Corner Cafe storefront illuminated at night',
-  },
-  {
-    src: './images/corner-cafe-hero-storefront.jpg',
-    alt: 'Corner Cafe exterior view at night',
-  },
-  {
-    src: './images/corner-cafe-hero-shawarma.webp',
-    alt: 'Freshly roasted chicken shawarma spit at Corner Cafe',
-  },
-  {
-    src: './images/corner-cafe-hero-alfaham-grill.webp',
-    alt: 'Charcoal-grilled Al Faham cooking over hot embers at Corner Cafe',
-  },
-  {
-    src: './images/corner-cafe-hero-delivery.webp',
-    alt: 'Corner Cafe home delivery available — call 9061216864',
-  },
-  {
-    src: './images/corner-cafe-hero-bulk-orders.webp',
-    alt: 'Corner Cafe takes bulk and party orders',
-  },
-] as const;
+const FALLBACK_HERO_SLIDE = {
+  id: 'default-storefront',
+  src: './images/corner-cafe-storefront-hero.webp',
+  alt: 'Corner Cafe storefront illuminated at night',
+};
 
-export function MenuPage({ menu, categories, loading, error, onRetry, onManage }: Props) {
+export function MenuPage({
+  menu,
+  categories,
+  heroSlides,
+  loading,
+  error,
+  onRetry,
+  onManage,
+}: Props) {
   const [heroSlide, setHeroSlide] = useState(0);
   const [selectedCategory, setSelectedCategory] = useState('All dishes');
   const [query, setQuery] = useState('');
   const [fallbackDirectImages, setFallbackDirectImages] = useState<Record<string, boolean>>({});
   const [brokenImages, setBrokenImages] = useState<Record<string, boolean>>({});
 
+  const activeHeroSlides = useMemo(() => {
+    const active = heroSlides.filter((slide) => slide.isActive && slide.imageUrl);
+    if (!active.length) {
+      return [FALLBACK_HERO_SLIDE];
+    }
+    return active.map((slide) => {
+      const useDirect = Boolean(fallbackDirectImages[`hero:${slide.id}`]);
+      return {
+        id: slide.id,
+        src: resolveOptimizedMenuImageUrl(slide.imageUrl, slide.imageKey, useDirect),
+        alt: slide.title,
+        isProxy: !useDirect,
+      };
+    });
+  }, [heroSlides, fallbackDirectImages]);
+
+  const activeSlideIndex = heroSlide % activeHeroSlides.length;
+
   useEffect(() => {
+    if (activeHeroSlides.length <= 1) return;
     const timer = window.setInterval(() => {
       if (!document.hidden) {
-        setHeroSlide((current) => (current + 1) % HERO_SLIDES.length);
+        setHeroSlide((current) => (current + 1) % activeHeroSlides.length);
       }
     }, 3000);
     return () => window.clearInterval(timer);
-  }, [heroSlide]);
+  }, [activeHeroSlides.length, activeSlideIndex]);
 
   const activeItems = useMemo(() => menu.filter((item) => item.isActive), [menu]);
 
@@ -160,34 +167,41 @@ export function MenuPage({ menu, categories, loading, error, onRetry, onManage }
               aria-roledescription="carousel"
               aria-label="Corner Cafe highlights"
             >
-              {HERO_SLIDES.map((slide, index) => (
+              {activeHeroSlides.map((slide, index) => (
                 <img
-                  key={slide.src}
-                  className={`hero-storefront-photo hero-carousel-slide${heroSlide === index ? ' is-active' : ''}`}
+                  key={slide.id}
+                  className={`hero-storefront-photo hero-carousel-slide${activeSlideIndex === index ? ' is-active' : ''}`}
                   src={slide.src}
                   alt={slide.alt}
                   decoding="async"
                   fetchPriority={index === 0 ? 'high' : 'low'}
-                  aria-hidden={heroSlide !== index}
+                  aria-hidden={activeSlideIndex !== index}
+                  onError={() => {
+                    if ('isProxy' in slide && slide.isProxy) {
+                      setFallbackDirectImages((prev) => ({ ...prev, [`hero:${slide.id}`]: true }));
+                    }
+                  }}
                 />
               ))}
-              <div
-                className="hero-carousel-dots"
-                role="tablist"
-                aria-label="Choose highlight photo"
-              >
-                {HERO_SLIDES.map((slide, index) => (
-                  <button
-                    key={slide.src}
-                    type="button"
-                    role="tab"
-                    aria-selected={heroSlide === index}
-                    aria-label={`Show photo ${index + 1} of ${HERO_SLIDES.length}`}
-                    className={`hero-carousel-dot${heroSlide === index ? ' is-active' : ''}`}
-                    onClick={() => setHeroSlide(index)}
-                  />
-                ))}
-              </div>
+              {activeHeroSlides.length > 1 && (
+                <div
+                  className="hero-carousel-dots"
+                  role="tablist"
+                  aria-label="Choose highlight photo"
+                >
+                  {activeHeroSlides.map((slide, index) => (
+                    <button
+                      key={slide.id}
+                      type="button"
+                      role="tab"
+                      aria-selected={activeSlideIndex === index}
+                      aria-label={`Show photo ${index + 1} of ${activeHeroSlides.length}`}
+                      className={`hero-carousel-dot${activeSlideIndex === index ? ' is-active' : ''}`}
+                      onClick={() => setHeroSlide(index)}
+                    />
+                  ))}
+                </div>
+              )}
             </div>
           </div>
         </section>

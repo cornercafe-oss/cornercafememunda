@@ -1,4 +1,4 @@
-const SAFE_STORAGE_KEY_PATTERN = /^items\/[a-z0-9._-]+\.(?:webp|png|jpe?g)$/i;
+const SAFE_STORAGE_KEY_PATTERN = /^(?:items|hero)\/[a-z0-9._-]+\.(?:webp|png|jpe?g)$/i;
 
 export function toSafeHttpsImageUrl(raw: string | null | undefined): string {
   const trimmed = raw?.trim() ?? '';

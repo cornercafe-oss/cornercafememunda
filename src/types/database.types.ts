@@ -37,3 +37,14 @@ export type DatabaseMenuAdmin = {
   user_id: string;
   created_at: string;
 };
+
+export type DatabaseHeroSlide = {
+  id: string;
+  title: string;
+  image_url: string;
+  image_key: string | null;
+  display_order: number;
+  is_active: boolean;
+  created_at: string;
+  updated_at: string;
+};

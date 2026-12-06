@@ -8,6 +8,7 @@ import {
   FolderKanban,
   FolderPlus,
   House,
+  Image as ImageIcon,
   LogOut,
   Plus,
   Search,
@@ -18,13 +19,15 @@ import { Brand } from '../components/Brand';
 import { formatMenuPrice } from '../lib/formatPrice';
 import { usesSizePrices } from '../lib/menuPricing';
 import { toSafeHttpsImageUrl } from '../lib/security';
-import type { MenuCategory, MenuItem } from '../types';
+import type { HeroSlide, MenuCategory, MenuItem } from '../types';
 
 type Props = {
   menu: MenuItem[];
   categories: MenuCategory[];
+  heroSlides: HeroSlide[];
   pendingToggleIds: Record<string, boolean>;
   pendingCategoryIds: Record<string, boolean>;
+  pendingHeroIds: Record<string, boolean>;
   onBack: () => void;
   onSignOut: () => void;
   onAddDish: () => void;
@@ -35,13 +38,19 @@ type Props = {
   onEditCategory: (category: MenuCategory) => void;
   onToggleCategoryActive: (category: MenuCategory) => void;
   onDeleteCategory: (category: MenuCategory) => void;
+  onAddHeroSlide: () => void;
+  onEditHeroSlide: (slide: HeroSlide) => void;
+  onToggleHeroActive: (slide: HeroSlide) => void;
+  onDeleteHeroSlide: (slide: HeroSlide) => void;
 };
 
 export function AdminPage({
   menu,
   categories,
+  heroSlides,
   pendingToggleIds,
   pendingCategoryIds,
+  pendingHeroIds,
   onBack,
   onSignOut,
   onAddDish,
@@ -52,8 +61,12 @@ export function AdminPage({
   onEditCategory,
   onToggleCategoryActive,
   onDeleteCategory,
+  onAddHeroSlide,
+  onEditHeroSlide,
+  onToggleHeroActive,
+  onDeleteHeroSlide,
 }: Props) {
-  const [tab, setTab] = useState<'dishes' | 'categories'>('dishes');
+  const [tab, setTab] = useState<'dishes' | 'categories' | 'banners'>('dishes');
   const [query, setQuery] = useState('');
   const [categoryFilter, setCategoryFilter] = useState('ALL');
 
@@ -76,6 +89,15 @@ export function AdminPage({
         return !term || `${cat.name} ${cat.description}`.toLocaleLowerCase().includes(term);
       }),
     [categories, query],
+  );
+
+  const visibleHeroSlides = useMemo(
+    () =>
+      heroSlides.filter((slide) => {
+        const term = query.trim().toLocaleLowerCase();
+        return !term || slide.title.toLocaleLowerCase().includes(term);
+      }),
+    [heroSlides, query],
   );
 
   const dishCountByCategory = useMemo(() => {
@@ -110,6 +132,14 @@ export function AdminPage({
           Categories
           <span className="sidebar-count">{categories.length}</span>
         </button>
+        <button
+          className={`sidebar-link${tab === 'banners' ? ' active' : ''}`}
+          onClick={() => setTab('banners')}
+        >
+          <ImageIcon size={17} />
+          Hero banners
+          <span className="sidebar-count">{heroSlides.length}</span>
+        </button>
         <button className="sidebar-link" onClick={onBack}>
           <House size={17} />
           Customer preview
@@ -131,7 +161,13 @@ export function AdminPage({
           <div className="admin-breadcrumb">
             <span>Workspace</span>
             <span className="breadcrumb-slash">/</span>
-            <b>{tab === 'dishes' ? 'Menu management' : 'Categories'}</b>
+            <b>
+              {tab === 'dishes'
+                ? 'Menu management'
+                : tab === 'categories'
+                  ? 'Categories'
+                  : 'Hero banners'}
+            </b>
           </div>
           <div className="admin-top-actions">
             <button className="button-secondary signout-button" onClick={onSignOut}>
@@ -152,27 +188,44 @@ export function AdminPage({
           <div className="admin-title-row">
             <div>
               <div className="eyebrow">YOUR CAFE, YOUR MENU</div>
-              <h1>{tab === 'dishes' ? 'Menu management' : 'Category management'}</h1>
+              <h1>
+                {tab === 'dishes'
+                  ? 'Menu management'
+                  : tab === 'categories'
+                    ? 'Category management'
+                    : 'Hero banners & offers'}
+              </h1>
               <p>
                 {tab === 'dishes'
                   ? 'Keep your dishes, photos, prices, and stock up to date.'
-                  : 'Organize menu categories, display order, and visibility.'}
+                  : tab === 'categories'
+                    ? 'Organize menu categories, display order, and visibility.'
+                    : 'Add offer posters or cafe photos to the 3-second homepage slideshow.'}
               </p>
             </div>
             <div className="admin-title-actions">
-              <button
-                className="button-secondary add-category-button"
-                onClick={onAddCategory}
-                aria-label="Create a category"
-                title="Create a category"
-              >
-                <FolderPlus size={16} />
-                <span>Add category</span>
-              </button>
-              <button className="button-primary add-dish-button" onClick={onAddDish}>
-                <Plus size={17} />
-                Add a dish
-              </button>
+              {tab === 'banners' ? (
+                <button className="button-primary add-dish-button" onClick={onAddHeroSlide}>
+                  <Plus size={17} />
+                  Add banner
+                </button>
+              ) : (
+                <>
+                  <button
+                    className="button-secondary add-category-button"
+                    onClick={onAddCategory}
+                    aria-label="Create a category"
+                    title="Create a category"
+                  >
+                    <FolderPlus size={16} />
+                    <span>Add category</span>
+                  </button>
+                  <button className="button-primary add-dish-button" onClick={onAddDish}>
+                    <Plus size={17} />
+                    Add a dish
+                  </button>
+                </>
+              )}
             </div>
           </div>
 
@@ -194,6 +247,15 @@ export function AdminPage({
               onClick={() => setTab('categories')}
             >
               Categories ({categories.length})
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={tab === 'banners'}
+              className={`category-pill${tab === 'banners' ? ' active' : ''}`}
+              onClick={() => setTab('banners')}
+            >
+              Banners ({heroSlides.length})
             </button>
           </div>
 
@@ -392,7 +454,7 @@ export function AdminPage({
                 </span>
               </div>
             </section>
-          ) : (
+          ) : tab === 'categories' ? (
             <section className="menu-manager">
               <div className="manager-heading">
                 <div>
@@ -502,6 +564,130 @@ export function AdminPage({
                   <h3>No categories match that search</h3>
                   <p>Try another name or clear your search.</p>
                   <button onClick={() => setQuery('')}>Clear search</button>
+                </div>
+              )}
+            </section>
+          ) : (
+            <section className="menu-manager">
+              <div className="manager-heading">
+                <div>
+                  <h2>Hero slideshow banners</h2>
+                  <p>Add offer posters or photos; hide or delete them anytime an offer ends.</p>
+                </div>
+                <span className="manager-updated">
+                  <span />
+                  Changes every 3 seconds
+                </span>
+              </div>
+
+              <div className="manager-toolbar">
+                <label className="admin-search">
+                  <Search size={17} />
+                  <input
+                    value={query}
+                    onChange={(e) => setQuery(e.target.value)}
+                    placeholder="Search banners"
+                    aria-label="Search banners"
+                  />
+                </label>
+                <span className="results-count">
+                  {visibleHeroSlides.length} {visibleHeroSlides.length === 1 ? 'banner' : 'banners'}
+                </span>
+              </div>
+
+              <div className="table-scroll">
+                <table className="menu-table">
+                  <thead>
+                    <tr>
+                      <th scope="col">BANNER</th>
+                      <th scope="col">ORDER</th>
+                      <th scope="col">DISPLAY</th>
+                      <th scope="col">STATUS</th>
+                      <th scope="col" aria-label="Actions" />
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {visibleHeroSlides.map((slide) => {
+                      const busy = Boolean(pendingHeroIds[slide.id]);
+                      const safeUrl = toSafeHttpsImageUrl(slide.imageUrl);
+                      return (
+                        <tr key={slide.id} className={!slide.isActive ? 'row-inactive' : undefined}>
+                          <td>
+                            <div className="table-dish">
+                              {safeUrl ? (
+                                <img src={safeUrl} alt="" loading="lazy" />
+                              ) : (
+                                <div className="table-dish-placeholder" aria-hidden="true">
+                                  <ImageIcon size={14} />
+                                </div>
+                              )}
+                              <div>
+                                <strong>
+                                  {slide.title}
+                                  {!slide.isActive && <span className="inactive-tag">Hidden</span>}
+                                </strong>
+                                <span>Homepage hero slideshow</span>
+                              </div>
+                            </div>
+                          </td>
+                          <td>
+                            <span className="table-category">#{slide.displayOrder}</span>
+                          </td>
+                          <td>
+                            <strong className="table-price">3s cycle</strong>
+                          </td>
+                          <td>
+                            <button
+                              className={`availability-switch${slide.isActive ? ' is-on' : ''}`}
+                              onClick={() => onToggleHeroActive(slide)}
+                              disabled={busy}
+                              role="switch"
+                              aria-checked={slide.isActive}
+                              aria-label={`${slide.isActive ? 'Hide' : 'Show'} ${slide.title}`}
+                            >
+                              <span className="switch-track">
+                                <span />
+                              </span>
+                              <span>{busy ? 'Saving…' : slide.isActive ? 'Active' : 'Hidden'}</span>
+                            </button>
+                          </td>
+                          <td>
+                            <div className="table-actions">
+                              <button
+                                className="row-action"
+                                onClick={() => onEditHeroSlide(slide)}
+                                aria-label={`Edit ${slide.title}`}
+                              >
+                                <Edit2 size={15} />
+                              </button>
+                              <button
+                                className="row-action row-delete"
+                                onClick={() => onDeleteHeroSlide(slide)}
+                                aria-label={`Remove ${slide.title}`}
+                              >
+                                <Trash2 size={15} />
+                              </button>
+                            </div>
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
+
+              {!visibleHeroSlides.length && (
+                <div className="admin-empty">
+                  <span>
+                    <ImageIcon size={20} />
+                  </span>
+                  <h3>No banners found</h3>
+                  <p>Add an offer image or cafe photo to display in the homepage slideshow.</p>
+                  {query ? (
+                    <button onClick={() => setQuery('')}>Clear search</button>
+                  ) : (
+                    <button onClick={onAddHeroSlide}>Add banner</button>
+                  )}
                 </div>
               )}
             </section>

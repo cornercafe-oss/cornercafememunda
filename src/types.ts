@@ -47,3 +47,21 @@ export type MenuItemDraft = {
   isActive: boolean;
   displayOrder: number;
 };
+
+export type HeroSlide = {
+  id: string;
+  title: string;
+  imageUrl: string;
+  imageKey: string | null;
+  displayOrder: number;
+  isActive: boolean;
+};
+
+export type HeroSlideDraft = {
+  title: string;
+  imageUrl: string;
+  imageKey: string | null;
+  imageFile?: File | null;
+  displayOrder: number;
+  isActive: boolean;
+};

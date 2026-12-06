@@ -40,9 +40,6 @@ export function MenuPage({ menu, onManage }: Props) {
               <a className="hero-call-button" href="tel:+919061216864"><PhoneCall size={17} aria-hidden="true" /><span>Call Now</span><strong>9061216864</strong></a>
               <a className="hero-call-button hero-menu-button" href="#menu"><UtensilsCrossed size={17} aria-hidden="true" /><span>Click to see our menu</span></a>
             </div>
-            <div className="hero-contact-grid hero-contact-payment" aria-label="Cafe payment details">
-              <a className="gpay-contact" href="gpay://upi/pay?pa=329508887008183%40cnrb&amp;pn=Abdul%20Nazir&amp;tn=Corner%20Cafe&amp;cu=INR" aria-label="Pay Abdul Nazir with Google Pay" title="Open Google Pay"><span className="gpay-mark" aria-hidden="true"><span>G</span></span><span className="gpay-contact-copy"><span>GPay</span><strong>9061216864</strong></span></a>
-            </div>
           </div>
           <div className="hero-visual"><img className="hero-storefront-photo" src="./images/corner-cafe-storefront-hero.webp" alt="Corner Cafe storefront illuminated at night" /></div>
         </section>
@@ -62,6 +59,7 @@ export function MenuPage({ menu, onManage }: Props) {
               ))}
             </div>
           ) : <div className="empty-menu"><span><Search size={21} /></span><h3>No dishes found</h3><p>Try another search or pick a different category.</p><button onClick={() => { setQuery(''); setCategory('All dishes'); }}>Clear filters <ArrowRight size={15} /></button></div>}
+          <div className="menu-payment-area"><div className="hero-contact-grid hero-contact-payment" aria-label="Cafe payment details"><a className="gpay-contact" href="gpay://upi/pay?pa=329508887008183%40cnrb&amp;pn=Abdul%20Nazir&amp;tn=Corner%20Cafe&amp;cu=INR" aria-label="Pay Abdul Nazir with Google Pay" title="Open Google Pay"><span className="gpay-mark" aria-hidden="true"><span>G</span></span><span className="gpay-contact-copy"><span>GPay</span><strong>9061216864</strong></span></a></div></div>
         </div></section>
         <section className="story-section wrap" id="story"><div className="story-mark"><span><Coffee size={18} strokeWidth={1.8} aria-hidden="true" /></span></div><div className="story-copy"><div className="eyebrow">A GOOD MEAL STARTS HERE</div><h2>Made with care.<br /><em>Shared with joy.</em></h2><p>At Corner Cafe, the best moments often happen around a table. We keep things simple: good ingredients, recipes worth coming back to, and food made fresh when you order.</p><a href="#menu">See what’s cooking <ArrowRight size={16} /></a></div><div className="story-photo"><img src="./images/corner-cafe-storefront-provided.webp" alt="Corner Cafe storefront at night with illuminated signage" loading="lazy" /></div></section>
       </main>

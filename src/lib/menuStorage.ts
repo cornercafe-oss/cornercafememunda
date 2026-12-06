@@ -2,6 +2,7 @@ import { seedMenu } from '../data/menu';
 import type { MenuItem } from '../types';
 
 const STORAGE_KEY = 'corner-cafe-menu-v3';
+const CATEGORIES_STORAGE_KEY = 'corner-cafe-categories-v1';
 const JUICE_MIGRATION_KEY = 'corner-cafe-juice-seed-v1';
 const SHAWARMA_MIGRATION_KEY = 'corner-cafe-shawarma-seed-v1';
 const SIZE_PRICES_MIGRATION_KEY = 'corner-cafe-serving-size-prices-v2';
@@ -64,6 +65,28 @@ export function readMenu(): MenuItem[] {
 export function saveMenu(menu: MenuItem[]): boolean {
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(menu));
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+export function readCategories(menu: MenuItem[] = []): string[] {
+  const defaults = [...seedMenu.map((item) => item.category), ...menu.map((item) => item.category)];
+  try {
+    const stored = localStorage.getItem(CATEGORIES_STORAGE_KEY);
+    const parsed: unknown = stored ? JSON.parse(stored) : [];
+    const saved = Array.isArray(parsed) ? parsed.filter((value): value is string => typeof value === 'string' && Boolean(value.trim())) : [];
+    return [...new Set([...defaults, ...saved])].sort((a, b) => a.localeCompare(b));
+  } catch {
+    return [...new Set(defaults)].sort((a, b) => a.localeCompare(b));
+  }
+}
+
+export function saveCategories(categories: string[]): boolean {
+  try {
+    const normalized = [...new Set(categories.map((category) => category.trim()).filter(Boolean))];
+    localStorage.setItem(CATEGORIES_STORAGE_KEY, JSON.stringify(normalized));
     return true;
   } catch {
     return false;

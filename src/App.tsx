@@ -1,17 +1,18 @@
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useState } from 'react';
 import { AdminPage } from './pages/AdminPage';
 import { MenuPage } from './pages/MenuPage';
 import { MenuItemDialog } from './components/MenuItemDialog';
+import { CreateCategoryDialog } from './components/CreateCategoryDialog';
 import { Toast } from './components/Toast';
-import { seedMenu } from './data/menu';
-import { readMenu, saveMenu } from './lib/menuStorage';
+import { readCategories, readMenu, saveCategories, saveMenu } from './lib/menuStorage';
 import type { MenuItem, MenuItemDraft } from './types';
 
 export default function App() {
   const [menu, setMenu] = useState<MenuItem[]>(readMenu);
-  const categories = useMemo(() => [...new Set([...seedMenu, ...menu].map((item) => item.category))].sort((a, b) => a.localeCompare(b)), [menu]);
+  const [categories, setCategories] = useState<string[]>(() => readCategories(menu));
   const [view, setView] = useState<'customer' | 'admin'>('customer');
   const [editing, setEditing] = useState<MenuItem | null | undefined>(undefined);
+  const [creatingCategory, setCreatingCategory] = useState(false);
   const [toast, setToast] = useState('');
   const [toastError, setToastError] = useState(false);
 
@@ -43,6 +44,26 @@ export default function App() {
     if (commit(nextMenu, isEditing ? 'Dish updated.' : 'Dish added to the menu.')) setEditing(undefined);
   };
 
+  const addCategory = (name: string) => {
+    const normalizedName = name.trim();
+    if (!normalizedName) {
+      notify('Enter a category name.', true);
+      return;
+    }
+    if (categories.some((category) => category.toLocaleLowerCase() === normalizedName.toLocaleLowerCase())) {
+      notify('That category already exists.', true);
+      return;
+    }
+    const nextCategories = [...categories, normalizedName].sort((a, b) => a.localeCompare(b));
+    if (!saveCategories(nextCategories)) {
+      notify('Could not save the category. Browser storage may be full.', true);
+      return;
+    }
+    setCategories(nextCategories);
+    setCreatingCategory(false);
+    notify('Category created. You can now assign dishes to it.');
+  };
+
   const toggleAvailability = (id: string) => {
     const target = menu.find((item) => item.id === id);
     if (!target) return;
@@ -58,8 +79,9 @@ export default function App() {
   return <>
     {view === 'customer'
       ? <MenuPage menu={menu} onManage={() => setView('admin')} />
-      : <AdminPage menu={menu} onBack={() => setView('customer')} onAdd={() => setEditing(null)} onEdit={setEditing} onToggle={toggleAvailability} onDelete={deleteItem} />}
+      : <AdminPage menu={menu} categories={categories} onBack={() => setView('customer')} onAdd={() => setEditing(null)} onAddCategory={() => setCreatingCategory(true)} onEdit={setEditing} onToggle={toggleAvailability} onDelete={deleteItem} />}
     {editing !== undefined && <MenuItemDialog item={editing} categories={categories} onClose={() => setEditing(undefined)} onSave={saveItem} />}
+    {creatingCategory && <CreateCategoryDialog categories={categories} onClose={() => setCreatingCategory(false)} onSave={addCategory} />}
     <Toast message={toast} error={toastError} />
   </>;
 }

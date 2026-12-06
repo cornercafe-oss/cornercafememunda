@@ -27,7 +27,7 @@ export function MenuPage({ menu, onManage }: Props) {
       <main>
         <section className="hero-section wrap">
           <div className="hero-copy"><div className="eyebrow"><span className="eyebrow-line" />A LITTLE CORNER OF COMFORT</div><h1>Good food.<br /><em>Good mood.</em></h1><p>Familiar favourites, a little extra care, and something delicious for whatever kind of day you’re having.</p><a className="hero-link" href="#menu">Find your favourite <ArrowDown size={16} /></a><div className="hero-proof"><span className="proof-icon"><UtensilsCrossed size={17} /></span><span><b>Cooked fresh, every time</b><small>Made with care in our kitchen</small></span></div></div>
-          <div className="hero-visual"><img src="./images/corner-cafe-hero-food.webp" alt="Al Faham with porotta and mayonnaise, alongside shawarma and masala shawaya" /><div className="hero-stamp"><span>MADE WITH</span><strong>♥</strong><span>CARE, ALWAYS</span></div><div className="hero-caption"><span className="caption-sparkle">✳</span><div><b>A little something delicious</b><small>Come hungry. Leave happy.</small></div></div></div>
+          <div className="hero-visual"><img src="./images/corner-cafe-hero-food.webp" alt="Al Faham with porotta and mayonnaise, alongside shawarma and masala shawaya" /><div className="hero-stamp"><span>MADE WITH</span><strong>♥</strong><span>CARE, ALWAYS</span></div></div>
           <span className="hero-decoration" aria-hidden="true">✳</span>
         </section>
         <section className="menu-section" id="menu"><div className="wrap">

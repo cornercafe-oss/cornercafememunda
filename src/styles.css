@@ -385,3 +385,4 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
 .category-dialog{max-width:440px}
 .category-error{margin:-9px 0 16px;color:#a23d33;font-size:11px}
 @media(max-width:720px){.admin-title-actions{display:grid;grid-template-columns:36px;gap:6px}.add-category-button{width:36px;height:36px;padding:0;gap:0;font-size:0}.add-category-button svg{width:17px;height:17px}}
+@media(max-width:720px){.hero-section{min-height:0;padding-bottom:18px}.menu-section{padding-top:28px}}

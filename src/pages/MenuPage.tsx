@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { ArrowRight, Coffee, Leaf, PhoneCall, Search, SlidersHorizontal, UtensilsCrossed, X } from 'lucide-react';
+import { ArrowRight, Boxes, Coffee, Leaf, PhoneCall, Search, SlidersHorizontal, Truck, UtensilsCrossed, X } from 'lucide-react';
 import { Brand } from '../components/Brand';
 import { formatMenuPrice } from '../lib/formatPrice';
 import type { MenuItem } from '../types';
@@ -35,7 +35,7 @@ export function MenuPage({ menu, onManage }: Props) {
       <main>
         <section className="hero-section wrap">
           <div className="hero-copy">
-            <div className="hero-service-highlights" aria-label="Cafe services"><a href="tel:+919061216864" aria-label="Call the cafe about party orders at 9061216864"><PhoneCall size={14} aria-hidden="true" />We take party orders</a><a href="tel:+919061216864" aria-label="Call the cafe about home delivery at 9061216864"><PhoneCall size={14} aria-hidden="true" />Home delivery available</a></div>
+            <div className="hero-service-highlights" aria-label="Cafe services"><a href="tel:+919061216864" aria-label="Call the cafe about bulk and party orders at 9061216864"><Boxes size={14} aria-hidden="true" />Bulk &amp; party orders</a><a href="tel:+919061216864" aria-label="Call the cafe about home delivery at 9061216864"><Truck size={14} aria-hidden="true" />Home delivery available</a></div>
             <div className="hero-cta-stack">
               <a className="hero-call-button" href="tel:+919061216864"><PhoneCall size={17} aria-hidden="true" /><span>Call Now</span><strong>9061216864</strong></a>
               <a className="hero-call-button hero-menu-button" href="#menu"><UtensilsCrossed size={17} aria-hidden="true" /><span>Click to see our menu</span></a>

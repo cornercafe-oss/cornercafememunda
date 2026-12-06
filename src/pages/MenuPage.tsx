@@ -23,7 +23,7 @@ export function MenuPage({ menu, onManage }: Props) {
   return (
     <div className="customer-page" id="top">
 
-      <header className="site-header wrap"><Brand /><nav className="site-nav" aria-label="Main navigation"><a href="#menu">Our menu</a><a href="#story">Our story</a></nav><button className="button-manage" onClick={onManage}><SlidersHorizontal size={16} />Manage menu</button></header>
+      <header className="site-header wrap"><Brand /><nav className="site-nav" aria-label="Main navigation"><a href="#menu">Our menu</a><a href="#story">Our story</a></nav></header>
       <main>
         <section className="hero-section wrap">
           <div className="hero-copy"><div className="eyebrow"><span className="eyebrow-line" />A LITTLE CORNER OF COMFORT</div><h1>Good food.<br /><em>Good mood.</em></h1><p>Familiar favourites, a little extra care, and something delicious for whatever kind of day you’re having.</p><a className="hero-link" href="#menu">Find your favourite <ArrowDown size={16} /></a><div className="hero-proof"><span className="proof-icon"><UtensilsCrossed size={17} /></span><span><b>Cooked fresh, every time</b><small>Made with care in our kitchen</small></span></div></div>
@@ -49,7 +49,7 @@ export function MenuPage({ menu, onManage }: Props) {
         </div></section>
         <section className="story-section wrap" id="story"><div className="story-mark"><span><Coffee size={18} strokeWidth={1.8} aria-hidden="true" /></span></div><div className="story-copy"><div className="eyebrow">A GOOD MEAL STARTS HERE</div><h2>Made with care.<br /><em>Shared with joy.</em></h2><p>At Corner Cafe, the best moments often happen around a table. We keep things simple: good ingredients, recipes worth coming back to, and food made fresh when you order.</p><a href="#menu">See what’s cooking <ArrowRight size={16} /></a></div><div className="story-photo"><img src={storefrontImage} alt="The Corner Cafe storefront, warmly lit in the evening" loading="lazy" /></div></section>
       </main>
-      <footer className="site-footer"><div className="wrap footer-inner"><span>Good food. Good mood. © {new Date().getFullYear()} Corner Cafe.</span><a href="#top">Back to top ↑</a></div></footer>
+      <footer className="site-footer"><div className="wrap footer-inner"><span>Good food. Good mood. © {new Date().getFullYear()} Corner Cafe.</span><div className="footer-actions"><button className="button-manage footer-manage" onClick={onManage}><SlidersHorizontal size={14} />Manage menu</button><a href="#top">Back to top ↑</a></div></div></footer>
     </div>
   );
 }

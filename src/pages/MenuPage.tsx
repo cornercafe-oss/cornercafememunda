@@ -36,10 +36,13 @@ export function MenuPage({ menu, onManage }: Props) {
         <section className="hero-section wrap">
           <div className="hero-copy">
             <div className="hero-service-highlights" aria-label="Cafe services"><span>We take party orders</span><span>Home delivery available</span></div>
-            <a className="hero-call-button" href="tel:+919061216864"><PhoneCall size={17} aria-hidden="true" /><span>Call Now</span><strong>9061216864</strong></a>
+            <div className="hero-cta-stack">
+              <a className="hero-call-button" href="tel:+919061216864"><PhoneCall size={17} aria-hidden="true" /><span>Call Now</span><strong>9061216864</strong></a>
+              <a className="hero-call-button hero-menu-button" href="#menu"><UtensilsCrossed size={17} aria-hidden="true" /><span>Click to see our menu</span></a>
+            </div>
             <div className="hero-contact-grid" aria-label="Cafe contact and payment details">
               <a href="tel:+919061211964"><span>Owner</span><strong>9061211964</strong></a>
-              <div><span>GPay</span><strong>9061216864</strong></div>
+              <div className="gpay-contact"><span className="gpay-mark" aria-hidden="true"><span>G</span></span><span className="gpay-contact-copy"><span>GPay</span><strong>9061216864</strong></span></div>
             </div>
           </div>
           <div className="hero-visual"><img src="./images/corner-cafe-hero-food.webp" alt="Al Faham with porotta and mayonnaise, alongside shawarma and masala shawaya" /><div className="hero-stamp"><span>MADE WITH</span><strong>♥</strong><span>CARE, ALWAYS</span></div></div>

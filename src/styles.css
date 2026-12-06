@@ -341,16 +341,22 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
 
 /* Cafe contact and ordering details in the hero */
 .hero-call-button{min-height:45px;display:inline-flex;align-items:center;gap:10px;margin-top:17px;padding:0 15px;border:1px solid #edc400;border-radius:10px;background:var(--brand-yellow);color:var(--brand-navy);box-shadow:0 7px 18px #b5911d22;font-size:12px;font-weight:700;transition:transform .18s,box-shadow .18s}
+.hero-cta-stack{display:flex;flex-direction:column;align-items:flex-start;gap:9px;margin-top:17px}
+.hero-cta-stack .hero-call-button{margin-top:0;white-space:nowrap}
 .hero-call-button:hover{transform:translateY(-1px);box-shadow:0 10px 22px #b5911d35}
 .hero-call-button strong{padding-left:10px;border-left:1px solid #0b2f7030;font-size:12px;letter-spacing:.2px}
 .hero-contact-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;max-width:340px;margin-top:14px}
 .hero-contact-grid>a,.hero-contact-grid>div{display:grid;gap:4px;min-width:0;padding:9px 10px;border:1px solid #e8e3d8;border-radius:9px;background:#fffdf8}
+.hero-contact-grid>.gpay-contact{display:flex;align-items:center;gap:9px;border-color:#f0d987;background:#fff8df}
+.gpay-mark{width:29px;height:29px;display:grid;flex:none;place-items:center;border:2px solid transparent;border-radius:50%;background:linear-gradient(#fff,#fff) padding-box,conic-gradient(from -45deg,#4285f4 0 25%,#34a853 25% 50%,#fbbc05 50% 75%,#ea4335 75% 100%) border-box;box-shadow:0 2px 5px #715d1a12}
+.gpay-mark>span{background:none;color:#4285f4;font:900 18px/1 Arial,sans-serif;letter-spacing:-1.5px}
+.gpay-contact-copy{display:grid;gap:4px;min-width:0}
 .hero-contact-grid span{color:#818073;font-size:9px;font-weight:600;letter-spacing:.3px}
 .hero-contact-grid strong{color:#252b22;font-size:12px;font-weight:700;white-space:nowrap}
 .hero-service-highlights{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;max-width:430px}
 .hero-service-highlights span{display:flex;min-height:42px;align-items:center;justify-content:center;padding:8px 10px;border:1px solid #f0e1a5;border-radius:10px;background:#fff7d6;color:#5e4c13;font-size:11px;font-weight:700;text-align:center}
 @media(max-width:720px){
-  .hero-call-button{margin-top:13px}
+  .hero-cta-stack{gap:8px;margin-top:13px}
   .hero-contact-grid{gap:6px;margin-top:11px}
   .hero-contact-grid>a,.hero-contact-grid>div{padding:8px 7px}
   .hero-contact-grid span{font-size:8px}

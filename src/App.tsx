@@ -6,7 +6,6 @@ import { CategoryDialog } from './components/CategoryDialog';
 import { ConfirmDialog } from './components/ConfirmDialog';
 import { HeroSlideDialog } from './components/HeroSlideDialog';
 import { MenuItemDialog } from './components/MenuItemDialog';
-import { PaymentDialog } from './components/PaymentDialog';
 import { Toast } from './components/Toast';
 import { isAuthExpiredError, toSafeAdminError } from './lib/security';
 import {
@@ -64,7 +63,6 @@ export default function App() {
   const [adminUser, setAdminUser] = useState<AdminUser | null>(null);
   const [authReady, setAuthReady] = useState(false);
   const [loginOpen, setLoginOpen] = useState(false);
-  const [paymentOpen, setPaymentOpen] = useState(false);
 
   const [editingDish, setEditingDish] = useState<MenuItem | null | undefined>(undefined);
   const [editingCategory, setEditingCategory] = useState<MenuCategory | null | undefined>(
@@ -89,9 +87,7 @@ export default function App() {
 
   const [toast, setToast] = useState('');
   const [toastError, setToastError] = useState(false);
-  const activeModalRef = useRef<
-    'dish' | 'category' | 'hero' | 'confirm' | 'login' | 'payment' | null
-  >(null);
+  const activeModalRef = useRef<'dish' | 'category' | 'hero' | 'confirm' | 'login' | null>(null);
 
   const notify = useCallback((message: string, error = false) => {
     setToast(message);
@@ -100,7 +96,7 @@ export default function App() {
   }, []);
 
   const pushModalHistory = useCallback(
-    (modal: 'dish' | 'category' | 'hero' | 'confirm' | 'login' | 'payment') => {
+    (modal: 'dish' | 'category' | 'hero' | 'confirm' | 'login') => {
       if (window.location.protocol === 'file:') return;
       if (activeModalRef.current === modal) return;
       activeModalRef.current = modal;
@@ -110,7 +106,7 @@ export default function App() {
   );
 
   const popModalHistory = useCallback(
-    (modal: 'dish' | 'category' | 'hero' | 'confirm' | 'login' | 'payment') => {
+    (modal: 'dish' | 'category' | 'hero' | 'confirm' | 'login') => {
       if (window.location.protocol === 'file:') return;
       if (activeModalRef.current === modal) {
         activeModalRef.current = null;
@@ -138,7 +134,6 @@ export default function App() {
         setEditingCategory(undefined);
         setEditingHeroSlide(undefined);
         setLoginOpen(false);
-        setPaymentOpen(false);
         if (openModal === 'login' && !adminUser && isAdminPath()) {
           navigateTo('customer');
         }
@@ -289,16 +284,6 @@ export default function App() {
   const closeConfirmDialog = () => {
     setConfirmState(null);
     popModalHistory('confirm');
-  };
-
-  const openPaymentDialog = () => {
-    setPaymentOpen(true);
-    pushModalHistory('payment');
-  };
-
-  const closePaymentDialog = () => {
-    setPaymentOpen(false);
-    popModalHistory('payment');
   };
 
   const handleAdminLogout = async () => {
@@ -598,7 +583,6 @@ export default function App() {
           error={loadError}
           onRetry={() => void refreshCatalog({ showLoading: true, includeInactive: false })}
           onManage={openAdmin}
-          onOpenPayment={openPaymentDialog}
         />
       )}
 
@@ -644,7 +628,6 @@ export default function App() {
       )}
 
       {loginOpen && <AdminLoginDialog onClose={handleCloseLogin} onLogin={handleAdminLogin} />}
-      {paymentOpen && <PaymentDialog onClose={closePaymentDialog} />}
       <Toast message={toast} error={toastError} />
     </>
   );

@@ -12,7 +12,6 @@ import {
   X,
 } from 'lucide-react';
 import { Brand } from '../components/Brand';
-import { GooglePayMark } from '../components/GooglePayMark';
 import { HeroCarousel, type HeroCarouselSlide } from '../components/HeroCarousel';
 import { formatMenuPrice } from '../lib/formatPrice';
 import { usesSizePrices } from '../lib/menuPricing';
@@ -28,7 +27,6 @@ type Props = {
   error: string | null;
   onRetry: () => void;
   onManage: () => void;
-  onOpenPayment: () => void;
 };
 
 const FALLBACK_HERO_SLIDE: HeroCarouselSlide = {
@@ -46,7 +44,6 @@ export function MenuPage({
   error,
   onRetry,
   onManage,
-  onOpenPayment,
 }: Props) {
   const [selectedCategory, setSelectedCategory] = useState('All dishes');
   const [query, setQuery] = useState('');
@@ -375,29 +372,6 @@ export function MenuPage({
                 </button>
               </div>
             )}
-
-            <div className="menu-payment-area">
-              <div
-                className="hero-contact-grid hero-contact-payment"
-                aria-label="Cafe payment details"
-              >
-                <button
-                  type="button"
-                  className="gpay-contact"
-                  onClick={onOpenPayment}
-                  aria-label="Pay Abdul Nazir with Google Pay or UPI"
-                  title="Pay with Google Pay or UPI"
-                >
-                  <span className="gpay-mark" aria-hidden="true">
-                    <GooglePayMark />
-                  </span>
-                  <span className="gpay-contact-copy">
-                    <span>Pay with</span>
-                    <strong>9061216864</strong>
-                  </span>
-                </button>
-              </div>
-            </div>
           </div>
         </section>
 

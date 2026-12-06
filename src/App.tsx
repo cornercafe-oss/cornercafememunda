@@ -6,6 +6,7 @@ import { CategoryDialog } from './components/CategoryDialog';
 import { ConfirmDialog } from './components/ConfirmDialog';
 import { MenuItemDialog } from './components/MenuItemDialog';
 import { Toast } from './components/Toast';
+import { isAuthExpiredError, toSafeAdminError } from './lib/security';
 import { restoreAdminSession, signInAdmin, signOutAdmin, type AdminUser } from './services/authService';
 import {
   createCategory,
@@ -116,12 +117,8 @@ export default function App() {
         setCategories(result.categories);
         setMenu(result.menu);
         setLoadError(null);
-      } catch (reason) {
-        const message =
-          reason instanceof Error
-            ? reason.message
-            : 'Unable to reach the menu database right now.';
-        setLoadError(message);
+      } catch {
+        setLoadError('Unable to load the menu right now. Please try again in a moment.');
       } finally {
         if (options.showLoading) setLoading(false);
       }
@@ -201,10 +198,11 @@ export default function App() {
       );
       notify(`${target.name} marked ${nextAvailable ? 'available' : 'sold out'}.`);
     } catch (reason) {
-      notify(
-        reason instanceof Error ? `Could not update availability: ${reason.message}` : 'Could not update availability.',
-        true,
-      );
+      if (isAuthExpiredError(reason)) {
+        setAdminUser(null);
+        setLoginOpen(true);
+      }
+      notify(toSafeAdminError(reason, 'Could not update availability.'), true);
     } finally {
       setPendingToggleIds((prev) => {
         const next = { ...prev };
@@ -268,7 +266,11 @@ export default function App() {
           : `${cat.name} hidden (dishes preserved).`,
       );
     } catch (reason) {
-      notify(reason instanceof Error ? reason.message : 'Could not update category.', true);
+      if (isAuthExpiredError(reason)) {
+        setAdminUser(null);
+        setLoginOpen(true);
+      }
+      notify(toSafeAdminError(reason, 'Could not update category.'), true);
     } finally {
       setPendingCategoryIds((prev) => {
         const next = { ...prev };

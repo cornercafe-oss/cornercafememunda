@@ -2,7 +2,8 @@ import { useEffect, useState, type ChangeEvent, type FormEvent } from 'react';
 import { ImagePlus, Trash2, Upload, X } from 'lucide-react';
 import type { MenuCategory, MenuItem, MenuItemDraft } from '../types';
 import { usesSizePrices } from '../lib/menuPricing';
-import { validateMenuImageFile } from '../services/storageService';
+import { toSafeAdminError, toSafeHttpsImageUrl } from '../lib/security';
+import { validateMenuImageContent } from '../services/storageService';
 
 type Props = {
   item: MenuItem | null;
@@ -91,13 +92,16 @@ export function MenuItemDialog({ item, categories, defaultOrder, onClose, onSave
     }));
   };
 
-  const handleFileChange = (event: ChangeEvent<HTMLInputElement>) => {
-    const file = event.target.files?.[0];
+  const handleFileChange = async (event: ChangeEvent<HTMLInputElement>) => {
+    const input = event.target;
+    const file = input.files?.[0];
     if (!file) return;
-    const validation = validateMenuImageFile(file);
-    if (validation) {
-      setFormError(validation);
-      event.target.value = '';
+
+    try {
+      await validateMenuImageContent(file);
+    } catch (reason) {
+      setFormError(reason instanceof Error ? reason.message : 'Please choose a valid WebP, PNG, or JPEG image.');
+      input.value = '';
       return;
     }
 
@@ -127,7 +131,7 @@ export function MenuItemDialog({ item, categories, defaultOrder, onClose, onSave
     }));
   };
 
-  const activePreviewUrl = previewObjectUrl || (draft.removeImage ? '' : draft.imageUrl);
+  const activePreviewUrl = previewObjectUrl || (draft.removeImage ? '' : toSafeHttpsImageUrl(draft.imageUrl));
 
   const submit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -166,7 +170,7 @@ export function MenuItemDialog({ item, categories, defaultOrder, onClose, onSave
         displayOrder: Number.isFinite(draft.displayOrder) ? draft.displayOrder : 0,
       });
     } catch (reason) {
-      setFormError(reason instanceof Error ? reason.message : 'Could not save dish.');
+      setFormError(toSafeAdminError(reason, 'Could not save dish.'));
     } finally {
       setBusy(false);
     }
@@ -323,7 +327,7 @@ export function MenuItemDialog({ item, categories, defaultOrder, onClose, onSave
           </label>
 
           <div className="field-label">
-            Dish photo <span className="field-optional">WebP, PNG or JPEG (max 10 MB)</span>
+            Dish photo <span className="field-optional">WebP, PNG or JPEG (max 5 MB)</span>
             <div className="image-upload-row">
               <label className="image-upload-button">
                 {draft.imageFile ? <Upload size={15} /> : <ImagePlus size={15} />}

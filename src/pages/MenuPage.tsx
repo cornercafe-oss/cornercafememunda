@@ -15,6 +15,7 @@ import {
 import { Brand } from '../components/Brand';
 import { formatMenuPrice } from '../lib/formatPrice';
 import { usesSizePrices } from '../lib/menuPricing';
+import { toSafeHttpsImageUrl } from '../lib/security';
 import type { MenuCategory, MenuItem } from '../types';
 
 type Props = {
@@ -190,14 +191,15 @@ export function MenuPage({ menu, categories, loading, error, onRetry, onManage }
             ) : visible.length ? (
               <div className="menu-grid">
                 {visible.map((item) => {
-                  const hasValidImage = Boolean(item.imageUrl) && !brokenImages[item.id];
+                  const safeImageUrl = toSafeHttpsImageUrl(item.imageUrl);
+                  const hasValidImage = Boolean(safeImageUrl) && !brokenImages[item.id];
                   return (
                     <article className={`dish-card${!item.available ? ' is-sold-out' : ''}`} key={item.id}>
                       <div className="dish-photo">
                         {hasValidImage ? (
                           <img
                             className="dish-photo-main"
-                            src={item.imageUrl}
+                            src={safeImageUrl}
                             alt={item.name}
                             loading="lazy"
                             onError={() => setBrokenImages((prev) => ({ ...prev, [item.id]: true }))}

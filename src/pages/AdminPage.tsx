@@ -18,6 +18,7 @@ import {
 import { Brand } from '../components/Brand';
 import { formatMenuPrice } from '../lib/formatPrice';
 import { usesSizePrices } from '../lib/menuPricing';
+import { toSafeHttpsImageUrl } from '../lib/security';
 import type { MenuCategory, MenuItem } from '../types';
 
 type Props = {
@@ -278,12 +279,13 @@ export function AdminPage({
                   <tbody>
                     {visibleDishes.map((item) => {
                       const toggling = Boolean(pendingToggleIds[item.id]);
+                      const safeImageUrl = toSafeHttpsImageUrl(item.imageUrl);
                       return (
                         <tr key={item.id} className={!item.isActive ? 'row-inactive' : undefined}>
                           <td>
                             <div className="table-dish">
-                              {item.imageUrl ? (
-                                <img src={item.imageUrl} alt="" loading="lazy" />
+                              {safeImageUrl ? (
+                                <img src={safeImageUrl} alt="" loading="lazy" />
                               ) : (
                                 <div className="table-dish-placeholder" aria-hidden="true">
                                   <Utensils size={14} />

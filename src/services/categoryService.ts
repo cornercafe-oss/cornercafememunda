@@ -40,16 +40,24 @@ export async function fetchCategories(options: { includeInactive?: boolean } = {
   return ((data ?? []) as DatabaseMenuCategory[]).map(toMenuCategory);
 }
 
+function normalizeDisplayOrder(value: number): number {
+  if (!Number.isFinite(value)) return 0;
+  return Math.min(10000, Math.max(0, Math.trunc(value)));
+}
+
 export async function createCategory(draft: CategoryDraft): Promise<MenuCategory> {
   const name = draft.name.trim();
   if (!name) throw new Error('Enter a category name.');
+  if (name.length > 60) throw new Error('Category name must be 60 characters or fewer.');
+  const description = draft.description.trim();
+  if (description.length > 200) throw new Error('Category description must be 200 characters or fewer.');
 
   const baseSlug = slugify(name) || `category-${Date.now()}`;
   const payload = {
     name,
     slug: baseSlug,
-    description: draft.description.trim() || null,
-    display_order: Number.isFinite(draft.displayOrder) ? Math.trunc(draft.displayOrder) : 0,
+    description: description || null,
+    display_order: normalizeDisplayOrder(draft.displayOrder),
     is_active: draft.isActive,
   };
 
@@ -75,13 +83,16 @@ export async function createCategory(draft: CategoryDraft): Promise<MenuCategory
 export async function updateCategory(id: string, draft: CategoryDraft): Promise<MenuCategory> {
   const name = draft.name.trim();
   if (!name) throw new Error('Enter a category name.');
+  if (name.length > 60) throw new Error('Category name must be 60 characters or fewer.');
+  const description = draft.description.trim();
+  if (description.length > 200) throw new Error('Category description must be 200 characters or fewer.');
 
   const { data, error } = await insforge.database
     .from('menu_categories')
     .update({
       name,
-      description: draft.description.trim() || null,
-      display_order: Number.isFinite(draft.displayOrder) ? Math.trunc(draft.displayOrder) : 0,
+      description: description || null,
+      display_order: normalizeDisplayOrder(draft.displayOrder),
       is_active: draft.isActive,
     })
     .eq('id', id)

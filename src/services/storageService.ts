@@ -1,21 +1,76 @@
 import { insforge } from '../lib/insforge';
 
 export const MENU_IMAGES_BUCKET = 'menu-images';
-const MAX_IMAGE_BYTES = 10 * 1024 * 1024;
+export const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
+const MAX_IMAGE_DIMENSION = 4096;
+const MAX_IMAGE_PIXELS = 16_777_216;
 const ALLOWED_MIME_TYPES = new Set(['image/webp', 'image/jpeg', 'image/png']);
 
-const EXTENSION_BY_MIME: Record<string, string> = {
-  'image/webp': 'webp',
-  'image/jpeg': 'jpg',
-  'image/png': 'png',
+type DetectedFormat = {
+  mime: 'image/webp' | 'image/jpeg' | 'image/png';
+  ext: 'webp' | 'jpg' | 'png';
 };
 
-function slugify(value: string): string {
-  return value
-    .trim()
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, '-')
-    .replace(/^-+|-+$/g, '');
+function detectImageSignature(bytes: Uint8Array): DetectedFormat | null {
+  if (bytes.length < 12) return null;
+
+  // JPEG: FF D8 FF
+  if (bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff) {
+    return { mime: 'image/jpeg', ext: 'jpg' };
+  }
+
+  // PNG: 89 50 4E 47 0D 0A 1A 0A
+  if (
+    bytes[0] === 0x89 &&
+    bytes[1] === 0x50 &&
+    bytes[2] === 0x4e &&
+    bytes[3] === 0x47 &&
+    bytes[4] === 0x0d &&
+    bytes[5] === 0x0a &&
+    bytes[6] === 0x1a &&
+    bytes[7] === 0x0a
+  ) {
+    return { mime: 'image/png', ext: 'png' };
+  }
+
+  // WebP: RIFF....WEBP
+  if (
+    bytes[0] === 0x52 &&
+    bytes[1] === 0x49 &&
+    bytes[2] === 0x46 &&
+    bytes[3] === 0x46 &&
+    bytes[8] === 0x57 &&
+    bytes[9] === 0x45 &&
+    bytes[10] === 0x42 &&
+    bytes[11] === 0x50
+  ) {
+    return { mime: 'image/webp', ext: 'webp' };
+  }
+
+  return null;
+}
+
+async function readImageDimensions(file: File): Promise<{ width: number; height: number }> {
+  if (typeof createImageBitmap === 'function') {
+    const bitmap = await createImageBitmap(file);
+    try {
+      return { width: bitmap.width, height: bitmap.height };
+    } finally {
+      bitmap.close();
+    }
+  }
+
+  const objectUrl = URL.createObjectURL(file);
+  try {
+    return await new Promise<{ width: number; height: number }>((resolve, reject) => {
+      const img = new Image();
+      img.onload = () => resolve({ width: img.naturalWidth, height: img.naturalHeight });
+      img.onerror = () => reject(new Error('Image decoding failed.'));
+      img.src = objectUrl;
+    });
+  } finally {
+    URL.revokeObjectURL(objectUrl);
+  }
 }
 
 export function validateMenuImageFile(file: File): string | null {
@@ -26,25 +81,59 @@ export function validateMenuImageFile(file: File): string | null {
     return 'The selected image file is empty.';
   }
   if (file.size > MAX_IMAGE_BYTES) {
-    return 'Image file must be 10 MB or smaller.';
+    return 'Image file must be 5 MB or smaller.';
   }
   return null;
 }
 
-export async function uploadMenuImage(file: File, dishName: string): Promise<{ url: string; key: string }> {
-  const validationError = validateMenuImageFile(file);
-  if (validationError) {
-    throw new Error(validationError);
+export async function validateMenuImageContent(file: File): Promise<DetectedFormat> {
+  const basicError = validateMenuImageFile(file);
+  if (basicError) {
+    throw new Error(basicError);
   }
 
-  const ext = EXTENSION_BY_MIME[file.type] ?? 'webp';
-  const baseSlug = slugify(dishName) || 'dish';
-  const suffix = globalThis.crypto?.randomUUID?.().slice(0, 8) ?? Math.random().toString(36).slice(2, 10);
-  const objectKey = `items/${baseSlug}-${Date.now()}-${suffix}.${ext}`;
+  const headerBuffer = await file.slice(0, 12).arrayBuffer();
+  const detected = detectImageSignature(new Uint8Array(headerBuffer));
+  if (!detected) {
+    throw new Error('Please choose a valid WebP, PNG, or JPEG image.');
+  }
+
+  let dims: { width: number; height: number };
+  try {
+    dims = await readImageDimensions(file);
+  } catch {
+    throw new Error('The selected image appears corrupted or unsupported.');
+  }
+
+  if (
+    dims.width <= 0 ||
+    dims.height <= 0 ||
+    dims.width > MAX_IMAGE_DIMENSION ||
+    dims.height > MAX_IMAGE_DIMENSION ||
+    dims.width * dims.height > MAX_IMAGE_PIXELS
+  ) {
+    throw new Error(`Image dimensions must be ${MAX_IMAGE_DIMENSION}x${MAX_IMAGE_DIMENSION} pixels or smaller.`);
+  }
+
+  return detected;
+}
+
+export async function uploadMenuImage(file: File): Promise<{ url: string; key: string }> {
+  const detected = await validateMenuImageContent(file);
+
+  const uuid =
+    globalThis.crypto?.randomUUID?.() ??
+    `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
+  const objectKey = `items/${uuid}.${detected.ext}`;
+
+  const normalizedFile =
+    file.type === detected.mime
+      ? file
+      : new File([file], `${uuid}.${detected.ext}`, { type: detected.mime });
 
   const { data, error } = await insforge.storage
     .from(MENU_IMAGES_BUCKET)
-    .upload(objectKey, file);
+    .upload(objectKey, normalizedFile);
 
   if (error || !data?.url || !data?.key) {
     throw new Error(error?.message ?? 'Image upload failed.');

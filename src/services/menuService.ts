@@ -1,4 +1,5 @@
 import { insforge, isInsForgeConfigured } from '../lib/insforge';
+import { toSafeHttpsImageUrl } from '../lib/security';
 import type { MenuCategory, MenuItem, MenuItemDraft } from '../types';
 import type { DatabaseMenuItem } from '../types/database.types';
 import { fetchCategories } from './categoryService';
@@ -17,7 +18,7 @@ function toMenuItem(row: DatabaseMenuItem, categoryName: string): MenuItem {
     price: Number(row.price),
     ...(row.size_prices ? { sizePrices: row.size_prices } : {}),
     description: row.description ?? '',
-    imageUrl: row.image_url ?? '',
+    imageUrl: toSafeHttpsImageUrl(row.image_url),
     imageKey: row.image_key,
     available: row.is_available,
     isActive: row.is_active,
@@ -26,16 +27,26 @@ function toMenuItem(row: DatabaseMenuItem, categoryName: string): MenuItem {
   };
 }
 
+function normalizeDisplayOrder(value: number): number {
+  if (!Number.isFinite(value)) return 0;
+  return Math.min(10000, Math.max(0, Math.trunc(value)));
+}
+
 function validateItemDraft(draft: MenuItemDraft) {
-  if (!draft.name.trim()) throw new Error('Enter a dish name.');
+  const name = draft.name.trim();
+  if (!name) throw new Error('Enter a dish name.');
+  if (name.length > 80) throw new Error('Dish name must be 80 characters or fewer.');
   if (!draft.categoryId) throw new Error('Choose a category.');
-  if (!Number.isFinite(draft.price) || draft.price < 0) {
-    throw new Error('Price must be 0 or greater.');
+  if (draft.description.trim().length > 500) {
+    throw new Error('Description must be 500 characters or fewer.');
+  }
+  if (!Number.isFinite(draft.price) || draft.price < 0 || draft.price > 100000) {
+    throw new Error('Price must be between 0 and 100,000.');
   }
   if (draft.sizePrices) {
     const { full, half, quarter } = draft.sizePrices;
-    if (![full, half, quarter].every((value) => Number.isFinite(value) && value >= 0)) {
-      throw new Error('All serving-size prices must be 0 or greater.');
+    if (![full, half, quarter].every((value) => Number.isFinite(value) && value >= 0 && value <= 100000)) {
+      throw new Error('All serving-size prices must be between 0 and 100,000.');
     }
   }
 }
@@ -91,10 +102,10 @@ export async function createMenuItem(draft: MenuItemDraft, categoryName: string)
 
   let uploaded: { url: string; key: string } | null = null;
   if (draft.imageFile) {
-    uploaded = await uploadMenuImage(draft.imageFile, draft.name);
+    uploaded = await uploadMenuImage(draft.imageFile);
   }
 
-  const imageUrl = uploaded?.url ?? (draft.imageUrl.trim() || null);
+  const imageUrl = uploaded?.url ?? (toSafeHttpsImageUrl(draft.imageUrl) || null);
   const imageKey = uploaded?.key ?? draft.imageKey ?? null;
 
   const { data, error } = await insforge.database
@@ -110,7 +121,7 @@ export async function createMenuItem(draft: MenuItemDraft, categoryName: string)
       image_key: imageKey,
       is_available: draft.available,
       is_active: draft.isActive,
-      display_order: Number.isFinite(draft.displayOrder) ? Math.trunc(draft.displayOrder) : 0,
+      display_order: normalizeDisplayOrder(draft.displayOrder),
     }])
     .select(ITEM_COLUMNS)
     .single();
@@ -130,14 +141,14 @@ export async function updateMenuItem(existing: MenuItem, draft: MenuItemDraft, c
 
   let uploaded: { url: string; key: string } | null = null;
   if (draft.imageFile) {
-    uploaded = await uploadMenuImage(draft.imageFile, draft.name);
+    uploaded = await uploadMenuImage(draft.imageFile);
   }
 
   const nextImageUrl = uploaded
     ? uploaded.url
     : draft.removeImage
       ? null
-      : (draft.imageUrl.trim() || null);
+      : (toSafeHttpsImageUrl(draft.imageUrl) || null);
 
   const nextImageKey = uploaded
     ? uploaded.key
@@ -158,7 +169,7 @@ export async function updateMenuItem(existing: MenuItem, draft: MenuItemDraft, c
       image_key: nextImageKey,
       is_available: draft.available,
       is_active: draft.isActive,
-      display_order: Number.isFinite(draft.displayOrder) ? Math.trunc(draft.displayOrder) : existing.displayOrder,
+      display_order: normalizeDisplayOrder(draft.displayOrder),
     })
     .eq('id', existing.id)
     .select(ITEM_COLUMNS)

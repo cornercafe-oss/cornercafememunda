@@ -1,5 +1,6 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { FolderPlus, Save, X } from 'lucide-react';
+import { toSafeAdminError } from '../lib/security';
 import type { CategoryDraft, MenuCategory } from '../types';
 
 type Props = {
@@ -58,7 +59,7 @@ export function CategoryDialog({ category, categories, defaultOrder, onClose, on
         isActive,
       });
     } catch (reason) {
-      setError(reason instanceof Error ? reason.message : 'Could not save category.');
+      setError(toSafeAdminError(reason, 'Could not save category.'));
     } finally {
       setBusy(false);
     }

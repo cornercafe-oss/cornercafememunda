@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { AlertTriangle, X } from 'lucide-react';
+import { toSafeAdminError } from '../lib/security';
 
 type ConfirmAction = {
   label: string;
@@ -37,7 +38,7 @@ export function ConfirmDialog({ title, description, actions, onClose }: Props) {
       await action.run();
       onClose();
     } catch (reason) {
-      setError(reason instanceof Error ? reason.message : 'Action failed. Try again.');
+      setError(toSafeAdminError(reason, 'Action failed. Try again.'));
       setBusyLabel(null);
     }
   };

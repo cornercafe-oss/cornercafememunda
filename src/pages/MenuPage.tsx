@@ -25,6 +25,7 @@ type Props = {
   error: string | null;
   onRetry: () => void;
   onManage: () => void;
+  onOpenPayment: () => void;
 };
 
 const FALLBACK_HERO_SLIDE = {
@@ -41,6 +42,7 @@ export function MenuPage({
   error,
   onRetry,
   onManage,
+  onOpenPayment,
 }: Props) {
   const [heroSlide, setHeroSlide] = useState(0);
   const [selectedCategory, setSelectedCategory] = useState('All dishes');
@@ -385,11 +387,12 @@ export function MenuPage({
                 className="hero-contact-grid hero-contact-payment"
                 aria-label="Cafe payment details"
               >
-                <a
+                <button
+                  type="button"
                   className="gpay-contact"
-                  href="gpay://upi/pay?pa=329508887008183%40cnrb&amp;pn=Abdul%20Nazir&amp;tn=Corner%20Cafe&amp;cu=INR"
-                  aria-label="Pay Abdul Nazir with Google Pay"
-                  title="Open Google Pay"
+                  onClick={onOpenPayment}
+                  aria-label="Pay Abdul Nazir with Google Pay or UPI"
+                  title="Pay with Google Pay or UPI"
                 >
                   <span className="gpay-mark" aria-hidden="true">
                     <span>G</span>
@@ -398,7 +401,7 @@ export function MenuPage({
                     <span>GPay</span>
                     <strong>9061216864</strong>
                   </span>
-                </a>
+                </button>
               </div>
             </div>
           </div>

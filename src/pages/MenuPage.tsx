@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { ArrowDown, ArrowRight, Coffee, Leaf, Search, SlidersHorizontal, UtensilsCrossed, X } from 'lucide-react';
+import { ArrowRight, Coffee, Leaf, PhoneCall, Search, SlidersHorizontal, UtensilsCrossed, X } from 'lucide-react';
 import { Brand } from '../components/Brand';
 import { formatMenuPrice } from '../lib/formatPrice';
 import type { MenuItem } from '../types';
@@ -34,9 +34,19 @@ export function MenuPage({ menu, onManage }: Props) {
       </header>
       <main>
         <section className="hero-section wrap">
-          <div className="hero-copy"><div className="eyebrow"><span className="eyebrow-line" />A LITTLE CORNER OF COMFORT</div><h1>Good food.<br /><em>Good mood.</em></h1><p>Familiar favourites, a little extra care, and something delicious for whatever kind of day you’re having.</p><a className="hero-link" href="#menu">Find your favourite <ArrowDown size={16} /></a><div className="hero-proof"><span className="proof-icon"><UtensilsCrossed size={17} /></span><span><b>Cooked fresh, every time</b><small>Made with care in our kitchen</small></span></div></div>
+          <div className="hero-copy">
+            <div className="eyebrow"><span className="eyebrow-line" />ORDERS &amp; CONTACT</div>
+            <h1>Good food for<br /><em>every gathering.</em></h1>
+            <p>Party orders welcome. Home delivery is available around Memunda. Call us to plan your order.</p>
+            <a className="hero-call-button" href="tel:+919061216864"><PhoneCall size={17} aria-hidden="true" /><span>Call the cafe</span><strong>9061216864</strong></a>
+            <div className="hero-contact-grid" aria-label="Cafe contact and payment details">
+              <a href="tel:+919061216864"><span>Shop</span><strong>9061216864</strong></a>
+              <a href="tel:+919061211964"><span>Owner</span><strong>9061211964</strong></a>
+              <div><span>GPay</span><strong>9061216864</strong></div>
+            </div>
+            <div className="hero-service-highlights"><span>Home delivery available</span><span>Party orders welcome</span></div>
+          </div>
           <div className="hero-visual"><img src="./images/corner-cafe-hero-food.webp" alt="Al Faham with porotta and mayonnaise, alongside shawarma and masala shawaya" /><div className="hero-stamp"><span>MADE WITH</span><strong>♥</strong><span>CARE, ALWAYS</span></div></div>
-          <span className="hero-decoration" aria-hidden="true">✳</span>
         </section>
         <section className="menu-section" id="menu"><div className="wrap">
           <div className="section-heading"><div><div className="eyebrow">FRESH FROM OUR KITCHEN</div><h2>What sounds good <span className="green-dot">today?</span></h2><p>Take a look around. Your next favourite might be right here.</p></div><div className="menu-count"><span className="count-icon"><UtensilsCrossed size={17} /></span><span><b>{available.length} fresh favourites</b><small>Made to order, just for you</small></span></div></div>

@@ -3,6 +3,7 @@ import { ArrowDown, ArrowRight, Coffee, Leaf, Search, SlidersHorizontal, Utensil
 import { Brand } from '../components/Brand';
 import { formatMenuPrice } from '../lib/formatPrice';
 import type { MenuItem } from '../types';
+import { usesSizePrices } from '../lib/menuPricing';
 
 type Props = { menu: MenuItem[]; onManage: () => void };
 const fallbackDishImage = 'https://images.unsplash.com/photo-1547592180-85f173990554?auto=format&fit=crop&w=900&q=80';
@@ -22,7 +23,15 @@ export function MenuPage({ menu, onManage }: Props) {
   return (
     <div className="customer-page" id="top">
 
-      <header className="site-header wrap"><Brand /><nav className="site-nav" aria-label="Main navigation"><a href="#menu">Our menu</a><a href="#story">Our story</a></nav></header>
+      <header className="site-header">
+        <div className="header-food-strip" aria-hidden="true">
+          <img src="./menu-items/normal-al-faham.webp" alt="" />
+          <img src="./menu-items/plate-shawarma.webp" alt="" />
+          <img src="./menu-items/chicken-kadai.webp" alt="" />
+          <img src="./menu-items/porotta.webp" alt="" />
+        </div>
+        <div className="site-header-inner wrap"><Brand /><nav className="site-nav" aria-label="Main navigation"><a href="#menu">Our menu</a><a href="#story">Our story</a></nav></div>
+      </header>
       <main>
         <section className="hero-section wrap">
           <div className="hero-copy"><div className="eyebrow"><span className="eyebrow-line" />A LITTLE CORNER OF COMFORT</div><h1>Good food.<br /><em>Good mood.</em></h1><p>Familiar favourites, a little extra care, and something delicious for whatever kind of day you’re having.</p><a className="hero-link" href="#menu">Find your favourite <ArrowDown size={16} /></a><div className="hero-proof"><span className="proof-icon"><UtensilsCrossed size={17} /></span><span><b>Cooked fresh, every time</b><small>Made with care in our kitchen</small></span></div></div>
@@ -40,7 +49,7 @@ export function MenuPage({ menu, onManage }: Props) {
                     <img className="dish-photo-main" src={item.image} alt={item.name} loading="lazy" onError={(event) => { event.currentTarget.src = fallbackDishImage; }} />
                     <span className="diet-badge" title={item.vegetarian ? 'Vegetarian' : 'Non-vegetarian'}>{item.vegetarian ? <Leaf size={13} /> : <span className="nonveg-dot" />}{item.vegetarian ? 'VEG' : 'NON-VEG'}</span>
                   </div>
-                  <div className="dish-info"><span className="dish-category">{item.category}</span><h3>{item.name}</h3><p>{item.description || 'Freshly made to order.'}</p><div className="dish-bottom"><strong className={`dish-price${item.price === 0 ? ' price-pending' : ''}`}>{formatMenuPrice(item.price)}</strong></div></div>
+                  <div className="dish-info"><span className="dish-category">{item.category}</span><h3>{item.name}</h3><p>{item.description || 'Freshly made to order.'}</p><div className="dish-bottom">{usesSizePrices(item.category) && item.sizePrices ? <div className="size-price-list" aria-label="Prices by serving size">{([['Full (F)', item.sizePrices.full], ['Half (H)', item.sizePrices.half], ['Quarter (Q)', item.sizePrices.quarter]] as const).map(([label, price]) => <span className="size-price-tag" key={label}><small>{label}</small><strong>{formatMenuPrice(price)}</strong></span>)}</div> : <strong className={`dish-price${item.price === 0 ? ' price-pending' : ''}`}>{formatMenuPrice(item.price)}</strong>}</div></div>
                 </article>
               ))}
             </div>

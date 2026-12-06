@@ -4,6 +4,7 @@ import type { MenuItem } from '../types';
 const STORAGE_KEY = 'corner-cafe-menu-v3';
 const JUICE_MIGRATION_KEY = 'corner-cafe-juice-seed-v1';
 const SHAWARMA_MIGRATION_KEY = 'corner-cafe-shawarma-seed-v1';
+const SIZE_PRICES_MIGRATION_KEY = 'corner-cafe-serving-size-prices-v2';
 const NEW_JUICE_IDS = new Set([
   'sweet-lemon-juice',
   'orange-juice',
@@ -28,6 +29,14 @@ export function readMenu(): MenuItem[] {
     });
     const juiceMigrationPending = localStorage.getItem(JUICE_MIGRATION_KEY) !== 'done';
     const shawarmaMigrationPending = localStorage.getItem(SHAWARMA_MIGRATION_KEY) !== 'done';
+    const sizePriceMigrationPending = localStorage.getItem(SIZE_PRICES_MIGRATION_KEY) !== 'done';
+    if (sizePriceMigrationPending) {
+      const demoSizePrices = new Map(seedMenu.filter(({ sizePrices }) => sizePrices).map(({ id, sizePrices }) => [id, sizePrices!]));
+      for (let index = 0; index < menu.length; index += 1) {
+        const demoPrices = demoSizePrices.get(menu[index].id);
+        if (demoPrices && !menu[index].sizePrices) menu[index] = { ...menu[index], sizePrices: demoPrices };
+      }
+    }
     if (juiceMigrationPending || shawarmaMigrationPending) {
       const existingIds = new Set(menu.map(({ id }) => id));
       const itemsToMigrate = new Set([
@@ -37,12 +46,13 @@ export function readMenu(): MenuItem[] {
       menu.push(...seedMenu.filter(({ id }) => itemsToMigrate.has(id) && !existingIds.has(id)));
     }
     const menuChanged = menu.length !== storedMenu.length
-      || menu.some((item, index) => item.price !== storedMenu[index]?.price);
-    if (menuChanged || juiceMigrationPending || shawarmaMigrationPending) {
+      || menu.some((item, index) => JSON.stringify(item) !== JSON.stringify(storedMenu[index]));
+    if (menuChanged || juiceMigrationPending || shawarmaMigrationPending || sizePriceMigrationPending) {
       try {
         if (menuChanged) localStorage.setItem(STORAGE_KEY, JSON.stringify(menu));
         if (juiceMigrationPending) localStorage.setItem(JUICE_MIGRATION_KEY, 'done');
         if (shawarmaMigrationPending) localStorage.setItem(SHAWARMA_MIGRATION_KEY, 'done');
+        if (sizePriceMigrationPending) localStorage.setItem(SIZE_PRICES_MIGRATION_KEY, 'done');
       } catch { /* Keep the in-memory migration and retry if storage is unavailable. */ }
     }
     return menu;

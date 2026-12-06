@@ -3,6 +3,11 @@ export type MenuItem = {
   name: string;
   category: string;
   price: number;
+  sizePrices?: {
+    full: number;
+    half: number;
+    quarter: number;
+  };
   description: string;
   image: string;
   available: boolean;

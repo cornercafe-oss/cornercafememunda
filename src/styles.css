@@ -235,3 +235,105 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
 @media(max-width:720px){
   .story-photo{height:min(320px,max(220px,calc((100vw - 64px)*.73)))}
 }
+
+/* Mobile-first Corner Cafe masthead inspired by the supplied split-card reference. */
+.site-header{position:relative;display:block;height:auto;padding:0 0 24px}
+.header-food-strip{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));height:clamp(230px,30vw,350px);overflow:hidden;background:#17191c}
+.header-food-strip>img{width:100%;height:100%;object-fit:cover;min-width:0;clip-path:polygon(0 0,100% 0,90% 100%,0 100%)}
+.header-food-strip>img+img{margin-left:-1px;clip-path:polygon(10% 0,100% 0,90% 100%,0 100%)}
+.header-food-strip>img:last-child{clip-path:polygon(10% 0,100% 0,100% 100%,0 100%)}
+.site-header-inner.wrap{position:relative;z-index:2;display:flex;width:min(1180px,calc(100% - 64px));justify-content:center;align-items:center;margin-top:-58px}
+.site-header .brand-customer{display:grid;grid-template-columns:1fr 1fr;align-items:stretch;width:min(680px,calc(100% - 64px));height:200px;overflow:hidden;margin:0 auto;padding:0;border-radius:30px;background:#8e1d25;color:#fff;box-shadow:0 18px 48px #17191c30}
+.site-header .brand-customer .brand-mark{grid-column:1;grid-row:1;width:auto;height:auto;min-width:0;overflow:hidden;border:0;border-radius:0;background:#fff;padding:18px}
+.site-header .brand-customer .brand-mark img{width:100%;height:100%;object-fit:contain}
+.site-header .brand-customer .brand-wordmark{grid-column:2;grid-row:1;display:flex;min-width:0;align-items:flex-start;justify-content:center;gap:14px;padding:22px 18px;background:#8e1d25;color:#fff}
+.site-header .brand-customer .brand-wordmark strong{display:flex;flex-direction:column;font:800 clamp(26px,3.8vw,36px)/1.02 var(--display);letter-spacing:-1px;white-space:normal;color:#fff}
+.site-header .brand-customer .brand-wordmark strong span{color:#fff}
+.site-header .brand-customer .brand-wordmark small{display:flex;align-items:center;gap:6px;margin:0;color:#fff;font-size:12px;font-weight:500;letter-spacing:0;line-height:1.3;white-space:normal}
+.site-header .brand-customer .brand-wordmark small svg{width:16px;height:16px;flex:none;color:#fff}
+.site-header-inner .site-nav{position:absolute;top:-150px;right:0;display:flex;gap:20px;padding:10px 15px;border:1px solid #ffffff50;border-radius:999px;background:#17191c8f;color:#fff;font-size:12px;backdrop-filter:blur(8px)}
+.site-header-inner .site-nav a:hover{color:var(--brand-yellow)}
+@media(max-width:720px){
+  .site-header{padding-bottom:18px}
+  .header-food-strip{height:185px}
+  .site-header-inner.wrap{width:calc(100% - 32px);margin-top:-50px}
+  .site-header .brand-customer{width:100%;height:clamp(230px,62vw,420px);border-radius:25px}
+  .site-header .brand-customer .brand-mark{padding:clamp(14px,5vw,28px)}
+  .site-header .brand-customer .brand-wordmark{gap:clamp(12px,3vw,20px);padding:clamp(14px,4vw,28px)}
+  .site-header .brand-customer .brand-wordmark strong{font-size:clamp(24px,6.2vw,42px)}
+  .site-header .brand-customer .brand-wordmark small{font-size:clamp(10px,2.5vw,14px)}
+  .site-header-inner .site-nav{display:none}
+}
+@media(min-width:721px){
+  .site-header .brand-customer .brand-mark{padding:26px}
+}
+
+/* Al Faham serving-size prices */
+.size-price-list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;width:100%}
+.size-price-tag{display:grid;gap:3px;min-width:0;padding:7px 8px;border:1px solid #eee9dd;border-radius:8px;background:#fffdf8}
+.size-price-tag small{overflow:hidden;color:#78796f;font-size:9px;line-height:1.2;text-overflow:ellipsis;white-space:nowrap}
+.size-price-tag strong{color:#252b22;font:700 13px var(--display);white-space:nowrap}
+.dish-bottom:has(.size-price-list){margin-top:12px;padding-top:10px}
+.table-size-prices{display:flex;flex-direction:column;gap:3px;white-space:nowrap;font-size:9px}
+.table-size-prices span{display:flex;gap:6px;color:#777b72}
+.table-size-prices b{color:#252b22;font-weight:700}
+.size-price-editor{min-width:0;margin:0 0 15px;padding:12px 12px 0;border:1px solid #e9e9e2;border-radius:8px}
+.size-price-editor legend{padding:0 5px;color:#555c52;font-size:10px;font-weight:700}
+.size-price-fields{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+.size-price-fields .field-label{min-width:0;font-size:9px;white-space:nowrap}
+.field-row-single{grid-template-columns:1fr}
+@media(max-width:720px){
+  .size-price-list{gap:4px}
+  .size-price-tag{padding:6px 5px}
+  .size-price-tag small{font-size:8px}
+  .size-price-tag strong{font-size:12px}
+  .dish-bottom:has(.size-price-list){margin-top:9px;padding-top:8px}
+  .size-price-fields{gap:6px}
+  .size-price-editor{padding:10px 9px 0}
+}
+
+/* Rounded, logo-matched customer brand badge */
+.site-header .brand-customer{
+  grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);
+  padding:10px;
+  border:2px solid var(--brand-yellow);
+  border-radius:999px;
+  background:linear-gradient(130deg,var(--brand-navy),#17478c);
+  box-shadow:0 18px 48px #0b2f7030;
+}
+.site-header .brand-customer .brand-mark{
+  width:clamp(116px,20vw,150px);
+  height:auto;
+  aspect-ratio:1;
+  justify-self:center;
+  align-self:center;
+  padding:7px;
+  border:4px solid var(--brand-yellow);
+  border-radius:50%;
+  background:#fff;
+}
+.site-header .brand-customer .brand-mark img{border-radius:50%;object-fit:contain}
+.site-header .brand-customer .brand-wordmark{
+  gap:12px;
+  padding:18px clamp(14px,3vw,28px);
+  border-radius:0 999px 999px 0;
+  background:transparent;
+}
+.site-header .brand-customer .brand-wordmark strong{color:#fff}
+.site-header .brand-customer .brand-wordmark strong span:first-child{color:#fff}
+.site-header .brand-customer .brand-wordmark strong span:last-child{color:var(--brand-yellow)}
+.site-header .brand-customer .brand-wordmark small{color:#fff}
+.site-header .brand-customer .brand-wordmark small svg{color:var(--brand-yellow)}
+.category-pill{font-weight:700}
+@media(max-width:720px){
+  .site-header .brand-customer{
+    height:clamp(210px,50vw,300px);
+    padding:8px;
+    border-radius:999px;
+  }
+  .site-header .brand-customer .brand-mark{width:min(82%,150px);padding:6px;border-width:3px}
+  .site-header .brand-customer .brand-wordmark{gap:10px;padding:12px clamp(8px,2.5vw,18px)}
+  .site-header .brand-customer .brand-wordmark strong{font-size:clamp(22px,6vw,40px)}
+  .site-header .brand-customer .brand-wordmark small{font-size:clamp(9px,2.5vw,14px)}
+  .category-pill{font-weight:700}
+}

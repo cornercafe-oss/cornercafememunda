@@ -1,4 +1,5 @@
 import {
+  memo,
   useCallback,
   useEffect,
   useMemo,
@@ -27,7 +28,7 @@ type Props = {
 const MAX_INLINE_DOTS = 9;
 const WINDOWED_DOT_COUNT = 7;
 
-export function HeroCarousel({
+export const HeroCarousel = memo(function HeroCarousel({
   slides,
   ariaLabel,
   intervalMs = 3000,
@@ -40,6 +41,7 @@ export function HeroCarousel({
   const [interacting, setInteracting] = useState(false);
 
   const trackRef = useRef<HTMLDivElement | null>(null);
+  const scrollRafRef = useRef<number | null>(null);
   const dragStateRef = useRef<{
     active: boolean;
     pointerId: number | null;
@@ -88,14 +90,26 @@ export function HeroCarousel({
   }, [slides.length, interacting, interactionTick, intervalMs, scrollToSlide]);
 
   const handleScroll = () => {
-    const track = trackRef.current;
-    if (!track || track.clientWidth <= 0) return;
-    const nearest = Math.round(track.scrollLeft / track.clientWidth);
-    const clamped = Math.max(0, Math.min(slides.length - 1, nearest));
-    if (clamped !== activeSlideRef.current) {
-      setSlideIndex(clamped);
-    }
+    if (scrollRafRef.current !== null) return;
+    scrollRafRef.current = window.requestAnimationFrame(() => {
+      scrollRafRef.current = null;
+      const track = trackRef.current;
+      if (!track || track.clientWidth <= 0) return;
+      const nearest = Math.round(track.scrollLeft / track.clientWidth);
+      const clamped = Math.max(0, Math.min(slides.length - 1, nearest));
+      if (clamped !== activeSlideRef.current) {
+        setSlideIndex(clamped);
+      }
+    });
   };
+
+  useEffect(() => {
+    return () => {
+      if (scrollRafRef.current !== null) {
+        window.cancelAnimationFrame(scrollRafRef.current);
+      }
+    };
+  }, []);
 
   const handlePointerDown = (event: PointerEvent<HTMLDivElement>) => {
     if (event.pointerType !== 'mouse' || event.button !== 0 || slides.length <= 1) return;
@@ -236,4 +250,4 @@ export function HeroCarousel({
       )}
     </div>
   );
-}
+});

@@ -4,6 +4,7 @@ export const config = {
 
 const VALID_KEY_PATTERN = /^(?:items|hero|story)\/[a-z0-9._-]+\.(?:webp|png|jpe?g)$/i;
 const ALLOWED_IMAGE_TYPES = new Set(['image/webp', 'image/png', 'image/jpeg']);
+const UPSTREAM_TIMEOUT_MS = 8000;
 
 export default async function handler(request) {
   if (request.method !== 'GET' && request.method !== 'HEAD') {
@@ -21,10 +22,14 @@ export default async function handler(request) {
   ).replace(/\/+$/, '');
   const upstreamUrl = `${baseUrl}/api/storage/buckets/menu-images/objects/${encodeURIComponent(key)}`;
 
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), UPSTREAM_TIMEOUT_MS);
+
   try {
     const upstream = await fetch(upstreamUrl, {
       method: request.method,
       redirect: 'follow',
+      signal: controller.signal,
     });
 
     if (!upstream.ok) {
@@ -58,5 +63,7 @@ export default async function handler(request) {
     });
   } catch {
     return new Response('Upstream image fetch failed', { status: 502 });
+  } finally {
+    clearTimeout(timer);
   }
 }

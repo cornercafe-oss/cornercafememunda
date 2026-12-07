@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useState } from 'react';
+import { memo, useCallback, useDeferredValue, useMemo, useState } from 'react';
 import {
   AlertCircle,
   ArrowRight,
@@ -35,6 +35,88 @@ const FALLBACK_HERO_SLIDE: HeroCarouselSlide = {
   alt: 'Corner Cafe storefront illuminated at night',
 };
 
+type DishCardProps = {
+  item: MenuItem;
+  index: number;
+  useDirectFallback: boolean;
+  isBroken: boolean;
+  onImageError: (itemId: string, usedProxy: boolean) => void;
+};
+
+const DishCard = memo(function DishCard({
+  item,
+  index,
+  useDirectFallback,
+  isBroken,
+  onImageError,
+}: DishCardProps) {
+  const safeImageUrl = resolveOptimizedMenuImageUrl(
+    item.imageUrl,
+    item.imageKey,
+    useDirectFallback,
+  );
+  const hasValidImage = Boolean(safeImageUrl) && !isBroken;
+
+  return (
+    <article className={`dish-card${!item.available ? ' is-sold-out' : ''}`}>
+      <div className="dish-photo">
+        {hasValidImage ? (
+          <img
+            className="dish-photo-main"
+            src={safeImageUrl}
+            alt={item.name}
+            loading={index < 6 ? 'eager' : 'lazy'}
+            decoding="async"
+            fetchPriority={index < 6 ? 'high' : 'auto'}
+            onError={() =>
+              onImageError(
+                item.id,
+                !useDirectFallback && safeImageUrl.startsWith('/api/menu-image'),
+              )
+            }
+          />
+        ) : (
+          <div className="dish-photo-placeholder" aria-hidden="true">
+            <UtensilsCrossed size={24} />
+          </div>
+        )}
+        {!item.available && (
+          <span className="sold-out-badge" aria-label="Sold out">
+            — Sold Out —
+          </span>
+        )}
+      </div>
+      <div className="dish-info">
+        <span className="dish-category">{item.category}</span>
+        <h3>{item.name}</h3>
+        <p>{item.description || 'Freshly made to order.'}</p>
+        <div className="dish-bottom">
+          {usesSizePrices(item.category) && item.sizePrices ? (
+            <div className="size-price-list" aria-label="Prices by serving size">
+              {(
+                [
+                  ['Full (F)', item.sizePrices.full],
+                  ['Half (H)', item.sizePrices.half],
+                  ['Quarter (Q)', item.sizePrices.quarter],
+                ] as const
+              ).map(([label, price]) => (
+                <span className="size-price-tag" key={label}>
+                  <small>{label}</small>
+                  <strong>{formatMenuPrice(price)}</strong>
+                </span>
+              ))}
+            </div>
+          ) : (
+            <strong className={`dish-price${item.price === 0 ? ' price-pending' : ''}`}>
+              {formatMenuPrice(item.price)}
+            </strong>
+          )}
+        </div>
+      </div>
+    </article>
+  );
+});
+
 export function MenuPage({
   menu,
   categories,
@@ -47,6 +129,7 @@ export function MenuPage({
 }: Props) {
   const [selectedCategory, setSelectedCategory] = useState('All dishes');
   const [query, setQuery] = useState('');
+  const deferredQuery = useDeferredValue(query);
   const [fallbackDirectImages, setFallbackDirectImages] = useState<Record<string, boolean>>({});
   const [brokenImages, setBrokenImages] = useState<Record<string, boolean>>({});
 
@@ -121,25 +204,36 @@ export function MenuPage({
       activeItems.filter((item) => {
         const matchesCategory =
           effectiveCategory === 'All dishes' || item.category === effectiveCategory;
-        const term = query.trim().toLocaleLowerCase();
+        const term = deferredQuery.trim().toLocaleLowerCase();
         const matchesSearch =
           !term ||
           `${item.name} ${item.category} ${item.description}`.toLocaleLowerCase().includes(term);
         return matchesCategory && matchesSearch;
       }),
-    [activeItems, effectiveCategory, query],
+    [activeItems, effectiveCategory, deferredQuery],
   );
 
-  const availableCount = activeItems.filter((item) => item.available).length;
+  const handleDishImageError = useCallback((itemId: string, usedProxy: boolean) => {
+    if (usedProxy) {
+      setFallbackDirectImages((prev) => ({ ...prev, [itemId]: true }));
+    } else {
+      setBrokenImages((prev) => ({ ...prev, [itemId]: true }));
+    }
+  }, []);
+
+  const availableCount = useMemo(
+    () => activeItems.filter((item) => item.available).length,
+    [activeItems],
+  );
 
   return (
     <div className="customer-page" id="top">
       <header className="site-header">
         <div className="header-food-strip" aria-hidden="true">
-          <img src="./menu-items/normal-al-faham.webp" alt="" />
-          <img src="./menu-items/plate-shawarma.webp" alt="" />
-          <img src="./menu-items/chicken-kadai.webp" alt="" />
-          <img src="./menu-items/porotta.webp" alt="" />
+          <img src="./menu-items/normal-al-faham.webp" alt="" decoding="async" />
+          <img src="./menu-items/plate-shawarma.webp" alt="" decoding="async" />
+          <img src="./menu-items/chicken-kadai.webp" alt="" decoding="async" />
+          <img src="./menu-items/porotta.webp" alt="" decoding="async" />
         </div>
         <div className="site-header-inner wrap">
           <Brand />
@@ -278,82 +372,16 @@ export function MenuPage({
               </div>
             ) : visible.length ? (
               <div className="menu-grid">
-                {visible.map((item, index) => {
-                  const useDirectFallback = Boolean(fallbackDirectImages[item.id]);
-                  const safeImageUrl = resolveOptimizedMenuImageUrl(
-                    item.imageUrl,
-                    item.imageKey,
-                    useDirectFallback,
-                  );
-                  const hasValidImage = Boolean(safeImageUrl) && !brokenImages[item.id];
-                  return (
-                    <article
-                      className={`dish-card${!item.available ? ' is-sold-out' : ''}`}
-                      key={item.id}
-                    >
-                      <div className="dish-photo">
-                        {hasValidImage ? (
-                          <img
-                            className="dish-photo-main"
-                            src={safeImageUrl}
-                            alt={item.name}
-                            loading={index < 6 ? 'eager' : 'lazy'}
-                            decoding="async"
-                            fetchPriority={index < 6 ? 'high' : 'auto'}
-                            onError={() => {
-                              if (
-                                !useDirectFallback &&
-                                safeImageUrl.startsWith('/api/menu-image')
-                              ) {
-                                setFallbackDirectImages((prev) => ({ ...prev, [item.id]: true }));
-                              } else {
-                                setBrokenImages((prev) => ({ ...prev, [item.id]: true }));
-                              }
-                            }}
-                          />
-                        ) : (
-                          <div className="dish-photo-placeholder" aria-hidden="true">
-                            <UtensilsCrossed size={24} />
-                          </div>
-                        )}
-                        {!item.available && (
-                          <span className="sold-out-badge" aria-label="Sold out">
-                            — Sold Out —
-                          </span>
-                        )}
-                      </div>
-                      <div className="dish-info">
-                        <span className="dish-category">{item.category}</span>
-                        <h3>{item.name}</h3>
-                        <p>{item.description || 'Freshly made to order.'}</p>
-                        <div className="dish-bottom">
-                          {usesSizePrices(item.category) && item.sizePrices ? (
-                            <div className="size-price-list" aria-label="Prices by serving size">
-                              {(
-                                [
-                                  ['Full (F)', item.sizePrices.full],
-                                  ['Half (H)', item.sizePrices.half],
-                                  ['Quarter (Q)', item.sizePrices.quarter],
-                                ] as const
-                              ).map(([label, price]) => (
-                                <span className="size-price-tag" key={label}>
-                                  <small>{label}</small>
-                                  <strong>{formatMenuPrice(price)}</strong>
-                                </span>
-                              ))}
-                            </div>
-                          ) : (
-                            <strong
-                              className={`dish-price${item.price === 0 ? ' price-pending' : ''}`}
-                            >
-                              {formatMenuPrice(item.price)}
-                            </strong>
-                          )}
-                        </div>
-                      </div>
-                    </article>
-                  );
-                })}
+                {visible.map((item, index) => (
+                  <DishCard
+                    key={item.id}
+                    item={item}
+                    index={index}
+                    useDirectFallback={Boolean(fallbackDirectImages[item.id])}
+                    isBroken={Boolean(brokenImages[item.id])}
+                    onImageError={handleDishImageError}
+                  />
+                ))}
               </div>
             ) : (
               <div className="empty-menu">

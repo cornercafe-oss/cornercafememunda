@@ -4030,6 +4030,11 @@ select:focus-visible {
   transform: scale(0.8);
 }
 
+.dish-card {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 340px;
+}
+
 .menu-grid {
   align-items: start;
 }

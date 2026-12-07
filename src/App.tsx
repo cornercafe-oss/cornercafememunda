@@ -1,11 +1,5 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { AdminPage } from './pages/AdminPage';
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { MenuPage } from './pages/MenuPage';
-import { AdminLoginDialog } from './components/AdminLoginDialog';
-import { CategoryDialog } from './components/CategoryDialog';
-import { ConfirmDialog } from './components/ConfirmDialog';
-import { HeroSlideDialog } from './components/HeroSlideDialog';
-import { MenuItemDialog } from './components/MenuItemDialog';
 import { Toast } from './components/Toast';
 import { isAuthExpiredError, toSafeAdminError } from './lib/security';
 import {
@@ -31,11 +25,31 @@ import {
   createMenuItem,
   deleteMenuItem,
   fetchCatalog,
+  fetchPublicMenuBundle,
   setMenuItemActive,
   setMenuItemAvailability,
   subscribeToMenuChanges,
   updateMenuItem,
 } from './services/menuService';
+
+const AdminPage = lazy(() =>
+  import('./pages/AdminPage').then((module) => ({ default: module.AdminPage })),
+);
+const AdminLoginDialog = lazy(() =>
+  import('./components/AdminLoginDialog').then((module) => ({ default: module.AdminLoginDialog })),
+);
+const CategoryDialog = lazy(() =>
+  import('./components/CategoryDialog').then((module) => ({ default: module.CategoryDialog })),
+);
+const ConfirmDialog = lazy(() =>
+  import('./components/ConfirmDialog').then((module) => ({ default: module.ConfirmDialog })),
+);
+const HeroSlideDialog = lazy(() =>
+  import('./components/HeroSlideDialog').then((module) => ({ default: module.HeroSlideDialog })),
+);
+const MenuItemDialog = lazy(() =>
+  import('./components/MenuItemDialog').then((module) => ({ default: module.MenuItemDialog })),
+);
 import type {
   CategoryDraft,
   HeroSlide,
@@ -184,19 +198,28 @@ export default function App() {
   }, [pushModalHistory]);
 
   const refreshCatalog = useCallback(
-    async (options: { showLoading?: boolean; includeInactive?: boolean } = {}) => {
+    async (
+      options: { showLoading?: boolean; includeInactive?: boolean; version?: string } = {},
+    ) => {
       if (options.showLoading) {
         setLoading(true);
         setLoadError(null);
       }
       try {
-        const [result, slides] = await Promise.all([
-          fetchCatalog({ includeInactive: options.includeInactive }),
-          fetchHeroSlides({ includeInactive: options.includeInactive }),
-        ]);
-        setCategories(result.categories);
-        setMenu(result.menu);
-        setHeroSlides(slides);
+        if (options.includeInactive) {
+          const [result, slides] = await Promise.all([
+            fetchCatalog({ includeInactive: true }),
+            fetchHeroSlides({ includeInactive: true }),
+          ]);
+          setCategories(result.categories);
+          setMenu(result.menu);
+          setHeroSlides(slides);
+        } else {
+          const bundle = await fetchPublicMenuBundle({ version: options.version });
+          setCategories(bundle.categories);
+          setMenu(bundle.menu);
+          setHeroSlides(bundle.heroSlides);
+        }
         setLoadError(null);
       } catch {
         setLoadError('Unable to load the menu right now. Please try again in a moment.');
@@ -214,8 +237,8 @@ export default function App() {
   }, [includeInactive, refreshCatalog]);
 
   useEffect(() => {
-    return subscribeToMenuChanges(() => {
-      void refreshCatalog({ includeInactive });
+    return subscribeToMenuChanges((version) => {
+      void refreshCatalog({ includeInactive, version });
     });
   }, [includeInactive, refreshCatalog]);
 
@@ -550,29 +573,31 @@ export default function App() {
   return (
     <>
       {showAdminDashboard ? (
-        <AdminPage
-          menu={menu}
-          categories={categories}
-          heroSlides={bannerSlides}
-          storySlides={storySlides}
-          pendingToggleIds={pendingToggleIds}
-          pendingCategoryIds={pendingCategoryIds}
-          pendingHeroIds={pendingHeroIds}
-          onBack={() => navigateTo('customer')}
-          onSignOut={handleAdminLogout}
-          onAddDish={() => openDishDialog(null)}
-          onEditDish={openDishDialog}
-          onToggleAvailability={handleToggleAvailability}
-          onRemoveDish={handleRemoveDish}
-          onAddCategory={() => openCategoryDialog(null)}
-          onEditCategory={openCategoryDialog}
-          onToggleCategoryActive={handleToggleCategoryActive}
-          onDeleteCategory={handleDeleteCategory}
-          onAddSlide={(placement) => openHeroDialog(null, placement)}
-          onEditHeroSlide={(slide) => openHeroDialog(slide, slide.placement)}
-          onToggleHeroActive={handleToggleHeroActive}
-          onDeleteHeroSlide={handleDeleteHeroSlide}
-        />
+        <Suspense fallback={null}>
+          <AdminPage
+            menu={menu}
+            categories={categories}
+            heroSlides={bannerSlides}
+            storySlides={storySlides}
+            pendingToggleIds={pendingToggleIds}
+            pendingCategoryIds={pendingCategoryIds}
+            pendingHeroIds={pendingHeroIds}
+            onBack={() => navigateTo('customer')}
+            onSignOut={handleAdminLogout}
+            onAddDish={() => openDishDialog(null)}
+            onEditDish={openDishDialog}
+            onToggleAvailability={handleToggleAvailability}
+            onRemoveDish={handleRemoveDish}
+            onAddCategory={() => openCategoryDialog(null)}
+            onEditCategory={openCategoryDialog}
+            onToggleCategoryActive={handleToggleCategoryActive}
+            onDeleteCategory={handleDeleteCategory}
+            onAddSlide={(placement) => openHeroDialog(null, placement)}
+            onEditHeroSlide={(slide) => openHeroDialog(slide, slide.placement)}
+            onToggleHeroActive={handleToggleHeroActive}
+            onDeleteHeroSlide={handleDeleteHeroSlide}
+          />
+        </Suspense>
       ) : (
         <MenuPage
           menu={menu}
@@ -587,47 +612,59 @@ export default function App() {
       )}
 
       {showAdminDashboard && editingDish !== undefined && (
-        <MenuItemDialog
-          item={editingDish}
-          categories={categories}
-          defaultOrder={menu.length}
-          onClose={closeDishDialog}
-          onSave={handleSaveDish}
-        />
+        <Suspense fallback={null}>
+          <MenuItemDialog
+            item={editingDish}
+            categories={categories}
+            defaultOrder={menu.length}
+            onClose={closeDishDialog}
+            onSave={handleSaveDish}
+          />
+        </Suspense>
       )}
 
       {showAdminDashboard && editingCategory !== undefined && (
-        <CategoryDialog
-          category={editingCategory}
-          categories={categories}
-          defaultOrder={categories.length}
-          onClose={closeCategoryDialog}
-          onSave={handleSaveCategory}
-        />
+        <Suspense fallback={null}>
+          <CategoryDialog
+            category={editingCategory}
+            categories={categories}
+            defaultOrder={categories.length}
+            onClose={closeCategoryDialog}
+            onSave={handleSaveCategory}
+          />
+        </Suspense>
       )}
 
       {showAdminDashboard && editingHeroSlide !== undefined && (
-        <HeroSlideDialog
-          slide={editingHeroSlide.slide}
-          placement={editingHeroSlide.placement}
-          defaultOrder={
-            editingHeroSlide.placement === 'story' ? storySlides.length : bannerSlides.length
-          }
-          onClose={closeHeroDialog}
-          onSave={handleSaveHeroSlide}
-        />
+        <Suspense fallback={null}>
+          <HeroSlideDialog
+            slide={editingHeroSlide.slide}
+            placement={editingHeroSlide.placement}
+            defaultOrder={
+              editingHeroSlide.placement === 'story' ? storySlides.length : bannerSlides.length
+            }
+            onClose={closeHeroDialog}
+            onSave={handleSaveHeroSlide}
+          />
+        </Suspense>
       )}
 
       {showAdminDashboard && confirmState && (
-        <ConfirmDialog
-          title={confirmState.title}
-          description={confirmState.description}
-          actions={confirmState.actions}
-          onClose={closeConfirmDialog}
-        />
+        <Suspense fallback={null}>
+          <ConfirmDialog
+            title={confirmState.title}
+            description={confirmState.description}
+            actions={confirmState.actions}
+            onClose={closeConfirmDialog}
+          />
+        </Suspense>
       )}
 
-      {loginOpen && <AdminLoginDialog onClose={handleCloseLogin} onLogin={handleAdminLogin} />}
+      {loginOpen && (
+        <Suspense fallback={null}>
+          <AdminLoginDialog onClose={handleCloseLogin} onLogin={handleAdminLogin} />
+        </Suspense>
+      )}
       <Toast message={toast} error={toastError} />
     </>
   );

@@ -11,7 +11,7 @@ function normalizeDisplayOrder(value: number): number {
   return Math.min(10000, Math.max(0, Math.trunc(value)));
 }
 
-function toHeroSlide(
+export function toHeroSlide(
   row: Pick<
     DatabaseHeroSlide,
     'id' | 'title' | 'image_url' | 'image_key' | 'placement' | 'display_order' | 'is_active'

@@ -12,7 +12,7 @@ function slugify(value: string): string {
     .replace(/^-+|-+$/g, '');
 }
 
-function toMenuCategory(
+export function toMenuCategory(
   row: Pick<
     DatabaseMenuCategory,
     'id' | 'name' | 'slug' | 'description' | 'display_order' | 'is_active'

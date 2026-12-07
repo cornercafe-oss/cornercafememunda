@@ -4035,6 +4035,23 @@ select:focus-visible {
   contain-intrinsic-size: auto 340px;
 }
 
+.admin-restore-shell {
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+}
+
+.admin-restore-card {
+  padding: 14px 20px;
+  border: 1px solid #ece7dc;
+  border-radius: 12px;
+  background: #fffdf8;
+  color: #555950;
+  font-size: 13px;
+  font-weight: 600;
+}
+
 .menu-grid {
   align-items: start;
 }

@@ -231,16 +231,19 @@ export default function App() {
   );
 
   const includeInactive = view === 'admin' && Boolean(adminUser);
+  const awaitingAdminAuth = view === 'admin' && !authReady;
 
   useEffect(() => {
+    if (awaitingAdminAuth) return;
     void refreshCatalog({ showLoading: true, includeInactive });
-  }, [includeInactive, refreshCatalog]);
+  }, [awaitingAdminAuth, includeInactive, refreshCatalog]);
 
   useEffect(() => {
+    if (awaitingAdminAuth) return;
     return subscribeToMenuChanges((version) => {
       void refreshCatalog({ includeInactive, version });
     });
-  }, [includeInactive, refreshCatalog]);
+  }, [awaitingAdminAuth, includeInactive, refreshCatalog]);
 
   const openAdmin = () => {
     if (!authReady) return;
@@ -569,11 +572,18 @@ export default function App() {
   );
 
   const showAdminDashboard = view === 'admin' && Boolean(adminUser);
+  const adminLoadingFallback = (
+    <div className="admin-shell admin-restore-shell" aria-busy="true">
+      <div className="admin-restore-card">Loading menu management…</div>
+    </div>
+  );
 
   return (
     <>
-      {showAdminDashboard ? (
-        <Suspense fallback={null}>
+      {awaitingAdminAuth ? (
+        adminLoadingFallback
+      ) : showAdminDashboard ? (
+        <Suspense fallback={adminLoadingFallback}>
           <AdminPage
             menu={menu}
             categories={categories}

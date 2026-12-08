@@ -1,4 +1,4 @@
-import { insforge, isInsForgeConfigured } from '../lib/insforge';
+import { isSupabaseConfigured, supabase } from '../lib/supabase';
 import { toSafeHttpsImageUrl } from '../lib/security';
 import type { HeroSlide, MenuCategory, MenuItem, MenuItemDraft } from '../types';
 import type {
@@ -64,12 +64,12 @@ export async function fetchCatalog(options: { includeInactive?: boolean } = {}):
   categories: MenuCategory[];
   menu: MenuItem[];
 }> {
-  if (!isInsForgeConfigured()) {
-    throw new Error('InsForge environment variables are not configured.');
+  if (!isSupabaseConfigured()) {
+    throw new Error('Supabase environment variables are not configured.');
   }
 
   const categoriesPromise = fetchCategories(options);
-  let itemsQuery = insforge.database
+  let itemsQuery = supabase
     .from('menu_items')
     .select(ITEM_COLUMNS)
     .order('display_order', { ascending: true })
@@ -213,7 +213,7 @@ export async function createMenuItem(
   const imageUrl = uploaded?.url ?? (toSafeHttpsImageUrl(draft.imageUrl) || null);
   const imageKey = uploaded?.key ?? draft.imageKey ?? null;
 
-  const { data, error } = await insforge.database
+  const { data, error } = await supabase
     .from('menu_items')
     .insert([
       {
@@ -262,7 +262,7 @@ export async function updateMenuItem(
 
   const nextImageKey = uploaded ? uploaded.key : draft.removeImage ? null : existing.imageKey;
 
-  const { data, error } = await insforge.database
+  const { data, error } = await supabase
     .from('menu_items')
     .update({
       category_id: draft.categoryId,
@@ -299,7 +299,7 @@ export async function updateMenuItem(
 }
 
 export async function setMenuItemAvailability(id: string, isAvailable: boolean): Promise<void> {
-  const { error } = await insforge.database
+  const { error } = await supabase
     .from('menu_items')
     .update({ is_available: isAvailable })
     .eq('id', id);
@@ -308,7 +308,7 @@ export async function setMenuItemAvailability(id: string, isAvailable: boolean):
 }
 
 export async function setMenuItemActive(id: string, isActive: boolean): Promise<void> {
-  const { error } = await insforge.database
+  const { error } = await supabase
     .from('menu_items')
     .update({ is_active: isActive })
     .eq('id', id);
@@ -317,7 +317,7 @@ export async function setMenuItemActive(id: string, isActive: boolean): Promise<
 }
 
 export async function deleteMenuItem(item: MenuItem): Promise<void> {
-  const { error } = await insforge.database.from('menu_items').delete().eq('id', item.id);
+  const { error } = await supabase.from('menu_items').delete().eq('id', item.id);
 
   if (error) throw new Error(error.message);
 
@@ -327,7 +327,7 @@ export async function deleteMenuItem(item: MenuItem): Promise<void> {
 }
 
 export function subscribeToMenuChanges(onChange: (version?: string) => void): () => void {
-  if (!isInsForgeConfigured()) return () => {};
+  if (!isSupabaseConfigured()) return () => {};
 
   let disposed = false;
   let debounceTimer: number | undefined;
@@ -341,26 +341,29 @@ export function subscribeToMenuChanges(onChange: (version?: string) => void): ()
     }, 250);
   };
 
-  const handleMenuChanged = (payload?: unknown) => {
-    const rawAt =
-      payload && typeof payload === 'object' && 'at' in payload
-        ? (payload as { at?: unknown }).at
-        : undefined;
-    scheduleRefresh(typeof rawAt === 'string' && rawAt.trim() ? rawAt : undefined);
+  const handlePostgresChange = (payload?: { commit_timestamp?: string }) => {
+    const rawAt = payload?.commit_timestamp;
+    scheduleRefresh(typeof rawAt === 'string' && rawAt.trim() ? rawAt : `${Date.now()}`);
   };
 
-  const handleRealtimeError = () => {
-    // Fallback focus/visibility revalidation keeps menu fresh if WebSocket is unavailable.
-  };
-
-  insforge.realtime.on('menu_changed', handleMenuChanged);
-  insforge.realtime.on('connect_error', handleRealtimeError);
-  insforge.realtime.on('error', handleRealtimeError);
-
-  void insforge.realtime
-    .connect()
-    .then(() => (disposed ? null : insforge.realtime.subscribe(MENU_REALTIME_CHANNEL)))
-    .catch(() => {});
+  const channel = supabase
+    .channel(MENU_REALTIME_CHANNEL)
+    .on(
+      'postgres_changes',
+      { event: '*', schema: 'public', table: 'menu_categories' },
+      handlePostgresChange,
+    )
+    .on(
+      'postgres_changes',
+      { event: '*', schema: 'public', table: 'menu_items' },
+      handlePostgresChange,
+    )
+    .on(
+      'postgres_changes',
+      { event: '*', schema: 'public', table: 'hero_slides' },
+      handlePostgresChange,
+    )
+    .subscribe();
 
   const handleFocusOrVisible = () => {
     if (disposed || document.visibilityState === 'hidden') return;
@@ -378,9 +381,6 @@ export function subscribeToMenuChanges(onChange: (version?: string) => void): ()
     window.clearTimeout(debounceTimer);
     window.removeEventListener('focus', handleFocusOrVisible);
     document.removeEventListener('visibilitychange', handleFocusOrVisible);
-    insforge.realtime.off('menu_changed', handleMenuChanged);
-    insforge.realtime.off('connect_error', handleRealtimeError);
-    insforge.realtime.off('error', handleRealtimeError);
-    insforge.realtime.unsubscribe(MENU_REALTIME_CHANNEL);
+    void supabase.removeChannel(channel);
   };
 }

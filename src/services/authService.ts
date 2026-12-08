@@ -1,4 +1,4 @@
-import { insforge, isInsForgeConfigured } from '../lib/insforge';
+import { isSupabaseConfigured, supabase } from '../lib/supabase';
 
 export type AdminUser = {
   id: string;
@@ -6,7 +6,7 @@ export type AdminUser = {
 };
 
 async function isAuthorizedMenuAdmin(userId: string): Promise<boolean> {
-  const { data, error } = await insforge.database
+  const { data, error } = await supabase
     .from('menu_admins')
     .select('user_id')
     .eq('user_id', userId)
@@ -19,16 +19,21 @@ async function isAuthorizedMenuAdmin(userId: string): Promise<boolean> {
 }
 
 export async function restoreAdminSession(): Promise<AdminUser | null> {
-  if (!isInsForgeConfigured()) return null;
-  const { data, error } = await insforge.auth.getCurrentUser();
-  if (error) throw new Error(error.message);
+  if (!isSupabaseConfigured()) return null;
+
+  const { data: sessionData, error: sessionError } = await supabase.auth.getSession();
+  if (sessionError) throw new Error(sessionError.message);
+  if (!sessionData.session) return null;
+
+  const { data, error } = await supabase.auth.getUser();
+  if (error) return null;
 
   const user = data?.user;
   if (!user?.id || !user.email) return null;
 
   const allowed = await isAuthorizedMenuAdmin(user.id);
   if (!allowed) {
-    await insforge.auth.signOut();
+    await supabase.auth.signOut();
     return null;
   }
 
@@ -40,9 +45,9 @@ const OWNER_USERNAME_ALIASES: Record<string, string> = {
 };
 
 export async function signInAdmin(identifier: string, password: string): Promise<AdminUser> {
-  if (!isInsForgeConfigured()) {
+  if (!isSupabaseConfigured()) {
     throw new Error(
-      'InsForge is not configured. Add VITE_INSFORGE_URL and VITE_INSFORGE_ANON_KEY.',
+      'Supabase is not configured. Add VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY.',
     );
   }
 
@@ -52,15 +57,17 @@ export async function signInAdmin(identifier: string, password: string): Promise
     throw new Error('Enter both your username and password.');
   }
 
-  const { data, error } = await insforge.auth.signInWithPassword({
+  const { data, error } = await supabase.auth.signInWithPassword({
     email: normalizedEmail,
     password,
   });
 
   if (error) {
-    const status = (error as { statusCode?: number }).statusCode;
-    if (status === 403) {
-      throw new Error('Please verify your email address in InsForge before signing in.');
+    if (/email not confirmed/i.test(error.message)) {
+      throw new Error('Please verify your email address in Supabase before signing in.');
+    }
+    if (error.status && error.status >= 500) {
+      throw new Error('Authentication service is temporarily unavailable. Please try again.');
     }
     throw new Error('Invalid username or password.');
   }
@@ -72,7 +79,7 @@ export async function signInAdmin(identifier: string, password: string): Promise
 
   const allowed = await isAuthorizedMenuAdmin(user.id);
   if (!allowed) {
-    await insforge.auth.signOut();
+    await supabase.auth.signOut();
     throw new Error('This account is not authorized to manage the menu.');
   }
 
@@ -80,6 +87,6 @@ export async function signInAdmin(identifier: string, password: string): Promise
 }
 
 export async function signOutAdmin(): Promise<void> {
-  const { error } = await insforge.auth.signOut();
+  const { error } = await supabase.auth.signOut();
   if (error) throw new Error(error.message);
 }

@@ -18,9 +18,17 @@ export default async function handler(request) {
   }
 
   const baseUrl = (
-    process.env.VITE_INSFORGE_URL || 'https://i5me9tks.us-east.insforge.app'
-  ).replace(/\/+$/, '');
-  const upstreamUrl = `${baseUrl}/api/storage/buckets/menu-images/objects/${encodeURIComponent(key)}`;
+    process.env.SUPABASE_URL ||
+    process.env.VITE_SUPABASE_URL ||
+    'https://dgfckoymkceabgcmasef.supabase.co'
+  )
+    .trim()
+    .replace(/\/+$/, '');
+  const encodedKey = key
+    .split('/')
+    .map((segment) => encodeURIComponent(segment))
+    .join('/');
+  const upstreamUrl = `${baseUrl}/storage/v1/object/public/menu-images/${encodedKey}`;
 
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), UPSTREAM_TIMEOUT_MS);

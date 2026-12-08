@@ -161,7 +161,7 @@ export function AdminPage({
           <div className="help-icon">
             <CircleHelp size={17} />
           </div>
-          <b>Live InsForge sync</b>
+          <b>Live Supabase sync</b>
           <p>Changes save directly to your database and update the customer menu.</p>
           <button onClick={onBack}>
             Back to customer view <ArrowLeft size={14} />
@@ -324,7 +324,7 @@ export function AdminPage({
                 </div>
                 <span className="manager-updated">
                   <span />
-                  Synced with InsForge
+                  Synced with Supabase
                 </span>
               </div>
 
@@ -747,7 +747,7 @@ export function AdminPage({
 
           <div className="admin-footnote">
             <CircleHelp size={16} />
-            <span>Menu updates are saved to InsForge and reflected live on the customer menu.</span>
+            <span>Menu updates are saved to Supabase and reflected live on the customer menu.</span>
             <button onClick={onBack}>
               Preview menu <ArrowLeft size={14} />
             </button>

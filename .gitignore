@@ -1,6 +1,8 @@
 node_modules/
 dist/
 /.insforge/
+/backum menu images/
+/docs/
 /menu-items/
 /images/
 .vite/

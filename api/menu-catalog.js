@@ -27,8 +27,10 @@ export default async function handler(request) {
     return new Response('Method not allowed', { status: 405 });
   }
 
-  const baseUrl = (process.env.VITE_INSFORGE_URL || '').trim().replace(/\/+$/, '');
-  const anonKey = (process.env.VITE_INSFORGE_ANON_KEY || '').trim();
+  const baseUrl = (process.env.SUPABASE_URL || process.env.VITE_SUPABASE_URL || '')
+    .trim()
+    .replace(/\/+$/, '');
+  const anonKey = (process.env.SUPABASE_ANON_KEY || process.env.VITE_SUPABASE_ANON_KEY || '').trim();
   if (!baseUrl || !anonKey) {
     return new Response(JSON.stringify({ error: 'Catalog cache not configured' }), {
       status: 503,
@@ -42,22 +44,22 @@ export default async function handler(request) {
 
   const authHeaders = {
     apikey: anonKey,
-    Authorization: `Bearer ${anonKey}`,
     Accept: 'application/json',
+    ...(anonKey.startsWith('eyJ') ? { Authorization: `Bearer ${anonKey}` } : {}),
   };
 
   try {
     const [categoriesRaw, itemsRaw, slidesRaw] = await Promise.all([
       fetchJsonWithTimeout(
-        `${baseUrl}/api/database/records/menu_categories?select=${CATEGORY_COLUMNS}&is_active=eq.true&order=display_order.asc,name.asc&limit=100`,
+        `${baseUrl}/rest/v1/menu_categories?select=${CATEGORY_COLUMNS}&is_active=eq.true&order=display_order.asc,name.asc&limit=100`,
         authHeaders,
       ),
       fetchJsonWithTimeout(
-        `${baseUrl}/api/database/records/menu_items?select=${ITEM_COLUMNS}&is_active=eq.true&order=display_order.asc,name.asc&limit=500`,
+        `${baseUrl}/rest/v1/menu_items?select=${ITEM_COLUMNS}&is_active=eq.true&order=display_order.asc,name.asc&limit=500`,
         authHeaders,
       ),
       fetchJsonWithTimeout(
-        `${baseUrl}/api/database/records/hero_slides?select=${SLIDE_COLUMNS}&is_active=eq.true&order=display_order.asc,created_at.asc&limit=200`,
+        `${baseUrl}/rest/v1/hero_slides?select=${SLIDE_COLUMNS}&is_active=eq.true&order=display_order.asc,created_at.asc&limit=200`,
         authHeaders,
       ),
     ]);

@@ -1,4 +1,4 @@
-import { insforge, isInsForgeConfigured } from '../lib/insforge';
+import { isSupabaseConfigured, supabase } from '../lib/supabase';
 import { toSafeHttpsImageUrl } from '../lib/security';
 import type { HeroSlide, HeroSlideDraft } from '../types';
 import type { DatabaseHeroSlide } from '../types/database.types';
@@ -31,11 +31,11 @@ export function toHeroSlide(
 export async function fetchHeroSlides(
   options: { includeInactive?: boolean } = {},
 ): Promise<HeroSlide[]> {
-  if (!isInsForgeConfigured()) {
-    throw new Error('InsForge environment variables are not configured.');
+  if (!isSupabaseConfigured()) {
+    throw new Error('Supabase environment variables are not configured.');
   }
 
-  let query = insforge.database
+  let query = supabase
     .from('hero_slides')
     .select(HERO_SLIDE_COLUMNS)
     .order('display_order', { ascending: true })
@@ -62,7 +62,7 @@ export async function createHeroSlide(draft: HeroSlideDraft): Promise<HeroSlide>
   const placement = draft.placement === 'story' ? 'story' : 'hero';
   const uploaded = await uploadMenuImage(draft.imageFile, placement);
 
-  const { data, error } = await insforge.database
+  const { data, error } = await supabase
     .from('hero_slides')
     .insert([
       {
@@ -104,7 +104,7 @@ export async function updateHeroSlide(
     throw new Error('Choose a banner image to upload.');
   }
 
-  const { data, error } = await insforge.database
+  const { data, error } = await supabase
     .from('hero_slides')
     .update({
       title,
@@ -132,7 +132,7 @@ export async function updateHeroSlide(
 }
 
 export async function setHeroSlideActive(id: string, isActive: boolean): Promise<HeroSlide> {
-  const { data, error } = await insforge.database
+  const { data, error } = await supabase
     .from('hero_slides')
     .update({ is_active: isActive })
     .eq('id', id)
@@ -144,7 +144,7 @@ export async function setHeroSlideActive(id: string, isActive: boolean): Promise
 }
 
 export async function deleteHeroSlide(slide: HeroSlide): Promise<void> {
-  const { error } = await insforge.database.from('hero_slides').delete().eq('id', slide.id);
+  const { error } = await supabase.from('hero_slides').delete().eq('id', slide.id);
   if (error) throw new Error(error.message);
 
   if (slide.imageKey && /^(?:hero|story)\//.test(slide.imageKey)) {

@@ -1,4 +1,4 @@
-import { insforge } from '../lib/insforge';
+import { supabase } from '../lib/supabase';
 
 export const MENU_IMAGES_BUCKET = 'menu-images';
 export const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
@@ -136,21 +136,26 @@ export async function uploadMenuImage(
       ? file
       : new File([file], `${uuid}.${detected.ext}`, { type: detected.mime });
 
-  const { data, error } = await insforge.storage
+  const { data, error } = await supabase.storage
     .from(MENU_IMAGES_BUCKET)
-    .upload(objectKey, normalizedFile);
+    .upload(objectKey, normalizedFile, {
+      contentType: detected.mime,
+      cacheControl: '31536000',
+      upsert: false,
+    });
 
-  if (error || !data?.url || !data?.key) {
+  if (error || !data?.path) {
     throw new Error(error?.message ?? 'Image upload failed.');
   }
 
-  return { url: data.url, key: data.key };
+  const { data: urlData } = supabase.storage.from(MENU_IMAGES_BUCKET).getPublicUrl(data.path);
+  return { url: urlData.publicUrl, key: data.path };
 }
 
 export async function deleteMenuImage(imageKey: string | null | undefined): Promise<void> {
   const trimmed = imageKey?.trim();
   if (!trimmed) return;
-  const { error } = await insforge.storage.from(MENU_IMAGES_BUCKET).remove(trimmed);
+  const { error } = await supabase.storage.from(MENU_IMAGES_BUCKET).remove([trimmed]);
   if (error) {
     throw new Error(error.message);
   }

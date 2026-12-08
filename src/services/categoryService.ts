@@ -1,4 +1,4 @@
-import { insforge } from '../lib/insforge';
+import { supabase } from '../lib/supabase';
 import type { CategoryDraft, MenuCategory } from '../types';
 import type { DatabaseMenuCategory } from '../types/database.types';
 
@@ -31,7 +31,7 @@ export function toMenuCategory(
 export async function fetchCategories(
   options: { includeInactive?: boolean } = {},
 ): Promise<MenuCategory[]> {
-  let query = insforge.database
+  let query = supabase
     .from('menu_categories')
     .select(CATEGORY_COLUMNS)
     .order('display_order', { ascending: true })
@@ -69,7 +69,7 @@ export async function createCategory(draft: CategoryDraft): Promise<MenuCategory
     is_active: draft.isActive,
   };
 
-  let { data, error } = await insforge.database
+  let { data, error } = await supabase
     .from('menu_categories')
     .insert([payload])
     .select(CATEGORY_COLUMNS)
@@ -77,7 +77,7 @@ export async function createCategory(draft: CategoryDraft): Promise<MenuCategory
 
   if (error && /duplicate|unique/i.test(error.message)) {
     const suffix = Math.random().toString(36).slice(2, 6);
-    ({ data, error } = await insforge.database
+    ({ data, error } = await supabase
       .from('menu_categories')
       .insert([{ ...payload, slug: `${baseSlug}-${suffix}` }])
       .select(CATEGORY_COLUMNS)
@@ -96,7 +96,7 @@ export async function updateCategory(id: string, draft: CategoryDraft): Promise<
   if (description.length > 200)
     throw new Error('Category description must be 200 characters or fewer.');
 
-  const { data, error } = await insforge.database
+  const { data, error } = await supabase
     .from('menu_categories')
     .update({
       name,
@@ -113,7 +113,7 @@ export async function updateCategory(id: string, draft: CategoryDraft): Promise<
 }
 
 export async function setCategoryActive(id: string, isActive: boolean): Promise<MenuCategory> {
-  const { data, error } = await insforge.database
+  const { data, error } = await supabase
     .from('menu_categories')
     .update({ is_active: isActive })
     .eq('id', id)
@@ -125,7 +125,7 @@ export async function setCategoryActive(id: string, isActive: boolean): Promise<
 }
 
 export async function deleteCategory(id: string): Promise<void> {
-  const { error } = await insforge.database.from('menu_categories').delete().eq('id', id);
+  const { error } = await supabase.from('menu_categories').delete().eq('id', id);
 
   if (error) {
     if (/foreign key|23503|violates/i.test(error.message)) {

@@ -249,8 +249,8 @@ export function MenuPage({
           <div className="hero-copy">
             <div className="hero-service-highlights" aria-label="Cafe services">
               <a
-                href="tel:+919061216864"
-                aria-label="Call the cafe about bulk and party orders at 9061216864"
+                href="tel:+919061211964"
+                aria-label="Call the cafe about bulk and party orders at 9061211964"
               >
                 <span className="bulk-service-symbol" aria-hidden="true">
                   <Boxes size={14} />

@@ -227,15 +227,6 @@ const demoSizePrices: Record<string, ServingSizePrices> = {
   'normal-al-faham': { full: 250, half: 150, quarter: 90 },
   'peri-peri-al-faham': { full: 280, half: 170, quarter: 100 },
   'honey-chilli-al-faham': { full: 300, half: 180, quarter: 110 },
-  'chicken-chilli': { full: 170, half: 100, quarter: 60 },
-  'chicken-curry': { full: 160, half: 100, quarter: 60 },
-  'chicken-kadai': { full: 180, half: 110, quarter: 70 },
-  'chicken-pepper': { full: 180, half: 110, quarter: 70 },
-  'beef-curry': { full: 200, half: 120, quarter: 70 },
-  'beef-pepper': { full: 210, half: 130, quarter: 80 },
-  'kadala-curry': { full: 80, half: 50, quarter: 30 },
-  'green-peas-curry': { full: 80, half: 50, quarter: 30 },
-  'gobi-manchurian': { full: 150, half: 90, quarter: 50 },
 };
 
 for (const dish of seedMenu) {
